@@ -6,7 +6,7 @@ Profesyonel baseline: `0ed6a2a` (`chore(website): establish professional baselin
 
 ## Aktif durum
 
-- Canlı hedef: **3.11.1 / v84 / Build 84**; Build 83 kampanya sistemleri korunarak menü ve yükleme döngüsü düzeltilmiştir.
+- Bu kaynak: **3.12.0 / v85 / Build 85**; hesap moderasyonu ve işlem günlüğü.
 - Giriş noktası: `index.html`
 - İlk yüklenen çekirdek: `config.js`, ardından `ui-state-manager.js`, `app.js`, `expansion.js`, `progression.js`, `admin.js`, `session.js`
 - Ek sürüm modülleri `config.js` içindeki sıralı listeden, `window.load` sonrasında yüklenir.
@@ -16,6 +16,8 @@ Profesyonel baseline: `0ed6a2a` (`chore(website): establish professional baselin
 - Kampanya sesli sohbeti: `voice.js` + Supabase `livekit-token` Edge Function + LiveKit Cloud
 - Ses erişimi: ham değeri yalnız istemcide bulunan, veritabanında SHA-256 özeti tutulan `account_sessions_v54`
 - Admin erişimi: bcrypt özeti + yalnız service-role erişimli RPC'ler + Supabase `kadim-admin` Edge Function
+- Hesap moderasyonu ayrı ve kapalı şemada tutulur. Silme erişimi kapatır, verileri korur; yönetici 30 gün içinde geri alabilir. Oyuncunun kendi silme işlemi de denetim kaydı oluşturur.
+- Build 85 istemcisi eski oyun RPC'lerine oturum anahtarı gönderir. İlgili SQL uygulandıktan sonra eski açık sayfaların yenilenmesi gerekir.
 - Karakter silme: DM doğrulamalı atomik `character_delete_dm_v56` RPC'si
 - Ses moderasyonu: DM tarafından LiveKit `canPublish` / `canSubscribe` izin yönetimi
 - Ses toparlama: mikrofon sonrası playback başlatma + autoplay düğmesi + görünürlük/reconnect kurtarma akışı

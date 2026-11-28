@@ -1,6 +1,6 @@
 # Kadim Masa Defteri — Proje İndeksi
 
-Güncel sürüm: **v84 / uygulama v3.11.1 / Build 84**
+Güncel sürüm: **v85 / uygulama v3.12.0 / Build 85**
 Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sırası `config.js` içinden yönetilir.
 
 ## Hızlı kullanım
@@ -33,7 +33,7 @@ Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sıras
 | Notlar/oturum/bildirim | `session.js` | `session-update.sql`, hedef state için `app.js` |
 | Sesli sohbet/LiveKit | `voice.js`, `voice.css` | `v54-update.sql`, `supabase/functions/livekit-token/index.ts`, hesap oturumu için `app.js` |
 | Veritabanı sağlık kontrolü | `health-check-v56.sql`, `v56-update.sql` | `v53-update.sql` |
-| Admin girişi ve kampanya yönetimi | `admin.js`, `admin-update.sql` | `supabase/functions/kadim-admin/index.ts` |
+| Admin girişi, kampanya ve hesap yönetimi | `admin.js`, `admin.css`, `admin-update.sql` | `supabase/functions/kadim-admin/index.ts`, `supabase/migrations/*_v85.sql` |
 | Sürüm notları | `CHANGELOG.md`, `v37.js` | `config.js`, `PROJECT_STATE.md` |
 | Başarımlar / hatıralar | `v73.js`, `v73.css` | `v73-update.sql`, `config.js` |
 

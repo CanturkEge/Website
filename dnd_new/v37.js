@@ -4,6 +4,13 @@ let v37PatchOrder='desc';
 
 const V37_PATCH_NOTES=[
   {
+    version:'3.12.0',build:'Build 85',title:'Hesap Yönetimi ve Uzaklaştırma',tag:'YÖNETİM',tone:'current',
+    summary:'Yönetici hesapları arayabilir, uzaklaştırabilir ve silinen hesapları 30 gün içinde geri açabilir.',
+    added:['Uzaklaştırma sebebi ve bitiş zamanı giriş ekranında gösterilir.','Hesabım bölümünden kullanıcı adı ve şifreyi onaylayarak hesap silme.','Yönetici ve oyuncu kaynaklı işlemler yönetim günlüğünde tutulur.'],
+    fixed:['Masaüstünde giriş ekranı açıkken boş oyun paneli gizlenir.','Giriş, Enter tuşuyla gönderilebilir ve bağlantı hatasında yeniden denenebilir.'],
+    changed:['Uzaklaştırma ve silme aktif oyun oturumlarını geçersiz kılar.','Hesap silindiğinde kampanya ve karakter kayıtları korunur.']
+  },
+  {
     version:'3.8.1',build:'Build 79',title:'Cömert Ganimet Dengesi',tag:'GANİMET',tone:'current',
     summary:'Sandıklar artık eşya ve kaliteye uygun gerçek bir ödül garanti eder; nadirlik eğrisi oyuncular lehine dengelendi.',
     added:['Kilitli kutu, mücevher kutusu, hırsız zulası, macera/takviyeli/büyücü/lanetli sandık, savaşçı kasası, tapınak emaneti ve yaratık ini için eşya garantisi.','İlk ödülde kalite tabanı: Yıpranmış Yaygın, Standart Seyrek, Zengin Nadir, Efsane Hazinesi Çok Nadir; yüksek ganimet seviyelerinde taban bir kademe daha yükselir.','Nadirlik açıklamasına sandık garantilerini ve korunan uç jackpot ihtimallerini gösteren açık tablo.'],

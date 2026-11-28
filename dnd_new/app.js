@@ -1,11 +1,24 @@
-const $=s=>document.querySelector(s),cfg=window.DM_CONFIG||{},db=window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY),uid=()=>globalThis.crypto?.randomUUID?.()||('id-'+Date.now().toString(36)+Math.random().toString(36).slice(2));
+const $=s=>document.querySelector(s),cfg=window.DM_CONFIG||{},uid=()=>globalThis.crypto?.randomUUID?.()||('id-'+Date.now().toString(36)+Math.random().toString(36).slice(2));
+const db=window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{global:{
+ fetch(input,options){
+  const url=typeof input==='string'?input:(input.url||String(input));
+  if(!url.startsWith(cfg.SUPABASE_URL+'/rest/v1/rpc/')||!auth?.sessionToken)return fetch(input,options);
+  const headers=new Headers(options?.headers??input.headers);
+  headers.set('x-kadim-session',auth.sessionToken);
+  return fetch(input,{...options,headers,redirect:'error'});
+ }
+}});
 const EFFECTS=['Blessed','Blinded','Charmed','Deafened','Frightened','Grappled','Incapacitated','Invisible','Paralyzed','Petrified','Poisoned','Prone','Restrained','Stunned','Unconscious','Concentration','Exhaustion 1','Exhaustion 2','Exhaustion 3','Burning','Bleeding','Hasted','Slowed'];
 const BASE_SPECIES=[{name:'Human',subs:['Versatile Human','Highborn','Nomad']},{name:'Elf',subs:['High Elf','Wood Elf','Drow','Eladrin','Sea Elf','Shadar-kai']},{name:'Dwarf',subs:['Hill Dwarf','Mountain Dwarf','Duergar (Psionik Cüce)']},{name:'Halfling',subs:['Lightfoot','Stout','Ghostwise']},{name:'Dragonborn',subs:['Black / Acid','Blue / Lightning','Green / Poison','Red / Fire','White / Cold','Brass / Fire','Bronze / Lightning','Copper / Acid','Gold / Fire','Silver / Cold','Amethyst Gem / Force','Crystal Gem / Radiant','Emerald Gem / Psychic','Sapphire Gem / Thunder','Topaz Gem / Necrotic']},{name:'Gnome',subs:['Forest Gnome','Rock Gnome','Deep Gnome']},{name:'Goliath',subs:['Cloud Giant','Fire Giant','Frost Giant','Hill Giant','Stone Giant','Storm Giant']},{name:'Orc',subs:['Gray Orc','Mountain Orc','Orog']},{name:'Tiefling',subs:['Infernal','Abyssal','Chthonic','Feral']},{name:'Aasimar',subs:['Protector','Scourge','Fallen']},{name:'Plasmoid / Slime',subs:['Clear Ooze','Venom Slime','Prismatic Slime','Grave Slime']},{name:'Genasi',subs:['Air','Earth','Fire','Water']},{name:'Gith',subs:['Githyanki','Githzerai']},{name:'Goblin',subs:['Cave Goblin','Forest Goblin','Hobgoblin']},{name:'Kobold',subs:['Draconic','Winged','Tunnel Stalker']},{name:'Tabaxi',subs:['Jungle','Mountain','Night Prowler']},{name:'Tortle',subs:['River Shell','Island Shell']},{name:'Warforged',subs:['Envoy','Juggernaut','Skirmisher']},{name:'Changeling',subs:['Veiled','Mirrorborn']},{name:'Firbolg',subs:['Forest Warden','Mist Walker']},{name:'Kenku',subs:['Ravenfolk','Crowfolk']},{name:'Lizardfolk',subs:['Swamp','Desert','Deepwater']},{name:'Triton',subs:['Coral','Abyssal','Storm']},{name:'Satyr',subs:['Woodland','Moonlit']},{name:'Harengon',subs:['Meadow','Snowshoe']},{name:'Owlin',subs:['Barn','Horned','Snowy']},{name:'Yuan-ti',subs:['Pureblood','Serpentborn']}];
 const BASE_CLASSES=[{name:'Barbarian',subs:['Berserker','Wild Heart','World Tree','Zealot','Ancestral Guardian','Giant','Storm Herald','Beast']},{name:'Bard',subs:['Dance','Glamour','Lore','Valor','Creation','Eloquence','Spirits','Whispers']},{name:'Cleric',subs:['Life','Light','Trickery','War','Arcana','Death','Forge','Grave','Knowledge','Nature','Order','Peace','Tempest','Twilight']},{name:'Druid',subs:['Land','Moon','Sea','Stars','Dreams','Shepherd','Spores','Wildfire']},{name:'Fighter',subs:['Battle Master','Champion','Eldritch Knight','Psi Warrior','Arcane Archer','Cavalier','Echo Knight','Rune Knight','Samurai']},{name:'Monk',subs:['Elements','Mercy','Open Hand','Shadow','Astral Self','Drunken Master','Kensei','Long Death','Sun Soul']},{name:'Paladin',subs:['Devotion','Glory','Ancients','Vengeance','Conquest','Crown','Redemption','Watchers','Oathbreaker']},{name:'Ranger',subs:['Beast Master','Fey Wanderer','Gloom Stalker','Hunter','Drakewarden','Horizon Walker','Monster Slayer','Swarmkeeper']},{name:'Rogue',subs:['Arcane Trickster','Assassin','Soulknife','Thief','Inquisitive','Mastermind','Phantom','Scout','Swashbuckler']},{name:'Sorcerer',subs:['Aberrant Mind','Clockwork Soul','Draconic','Wild Magic','Divine Soul','Lunar','Shadow','Storm']},{name:'Warlock',subs:['Archfey','Celestial','Fiend','Great Old One','Fathomless','Genie','Hexblade','Undead']},{name:'Wizard',subs:['Abjurer','Diviner','Evoker','Illusionist','Bladesinger','Chronurgy','Conjurer','Enchanter','Graviturgy','Necromancer','Scribe','Transmuter']},{name:'Artificer',subs:['Alchemist','Armorer','Artillerist','Battle Smith']},{name:'Blood Hunter',subs:['Ghostslayer','Lycan','Mutant','Profane Soul']},{name:'Psion',subs:['Awakened','Immortal','Nomad','Soul Knife']}];
 const ITEMS=['Healing Potion','Greater Healing Potion','Antitoxin','Rope 50 ft','Torch','Rations','Thieves’ Tools','Holy Water','Alchemist’s Fire','Climber’s Kit','Healer’s Kit','Longsword','Shortbow','Shield','Studded Leather','Chain Mail','Bag of Holding','Pearl of Power','Cloak of Protection','Sending Stones'];
 const MONSTERS=[['Goblin',7,15,2,'Nimble Escape'],['Kobold',5,12,1,'Pack Tactics'],['Skeleton',13,13,2,'Undead'],['Zombie',22,8,2,'Undead Fortitude'],['Wolf',11,13,1,'Pack Tactics'],['Bandit',11,12,2,'Scimitar'],['Cultist',9,12,2,'Dark Devotion'],['Guard',11,16,2,'Spear'],['Orc',15,13,3,'Aggressive'],['Hobgoblin',11,18,3,'Martial Advantage'],['Bugbear',27,16,3,'Brute'],['Ghoul',22,12,2,'Paralyzing Claws'],['Giant Spider',26,14,3,'Web'],['Dire Wolf',37,14,3,'Pack Tactics'],['Ogre',59,11,4,'Greatclub'],['Mimic',58,12,3,'Adhesive'],['Wight',45,14,3,'Life Drain'],['Basilisk',52,15,2,'Petrifying Gaze'],['Troll',84,15,4,'Regeneration'],['Werewolf',58,11,3,'Immunity'],['Young Green Dragon',136,18,4,'Poison Breath'],['Young Red Dragon',178,18,4,'Fire Breath'],['Vampire Spawn',82,15,4,'Regeneration'],['Mind Flayer',71,15,4,'Mind Blast'],['Beholder',180,18,5,'Eye Rays'],['Stone Golem',178,17,4,'Immutable Form'],['Lich',135,17,5,'Spellcasting'],['Adult Black Dragon',195,19,5,'Acid Breath'],['Purple Worm',247,18,5,'Swallow'],['Tarrasque',676,25,6,'Legendary Resistance']].map((x,i)=>({id:'m'+i,name:x[0],hp:x[1],maxHp:x[1],ac:x[2],speed:x[3]*10,note:x[4]}));
 const blank=()=>({session:1,notes:'',quests:[],characters:[],npcs:[],encounter:[],encounterTemplates:[],customMonsters:[],guildInventory:[],market:ITEMS.slice(0,8).map((name,i)=>({id:uid(),name,price:[50,150,50,1,1,5,25,25][i]+' gp',stock:3})),customEffects:[],customSpecies:[],customClasses:[],log:[]});
-let auth=JSON.parse(localStorage.getItem('kadim-auth')||'null'),campaigns=[],current=null,state=blank(),members=[],page='dashboard',guide='',guidePromise=null,registerMode=false,saveTimer,realtimeChannel=null,realtimeCampaignId=null,syncLoading=false,pactMessages=[],pactsLoadedFor=null,pactsLoading=false,pactError='';
+function readSavedAuth(){
+ try{const saved=JSON.parse(localStorage.getItem('kadim-auth')||'null');return saved?.id?saved:null}
+ catch{return null}
+}
+let auth=readSavedAuth(),campaigns=[],current=null,state=blank(),members=[],page='dashboard',guide='',guidePromise=null,registerMode=false,saveTimer,realtimeChannel=null,realtimeCampaignId=null,syncLoading=false,pactMessages=[],pactsLoadedFor=null,pactsLoading=false,pactError='';
 const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card=(t,b,n=4)=>`<section class="card span${n}"><h3>${t}</h3>${b}</section>`;
 const field=(id,l,type='text',v='')=>`<label>${l}<input class="input" id="${id}" type="${type}" value="${esc(v)}"></label>`;
@@ -109,8 +122,56 @@ const fold=s=>String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u030
 async function searchGuide(){await loadGuideText();let input=$('#guideSearch'),q=input?.value.trim();if(!q||q.length<2){$('#guideResults').innerHTML='<div class="empty">En az 2 karakter yaz.</div>';return}let needle=fold(q),parts=guide.split(/\n\s*\n|(?=\n[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ 0-9]{3,}\n)/),hits=parts.filter(p=>fold(p).includes(needle)).slice(0,30);if(!hits.length){let words=needle.split(/\s+/).filter(x=>x.length>2);hits=parts.filter(p=>words.every(w=>fold(p).includes(w))).slice(0,30)}let rx=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');$('#guideResults').innerHTML=hits.length?`<p class="muted"><b>${hits.length}</b> sonuç bulundu.</p>`+hits.map(h=>`<div class="guide-hit">${esc(h).replace(rx,m=>`<mark>${m}</mark>`)}</div>`).join(''):'<div class="empty">Sonuç bulunamadı. Daha kısa veya farklı bir kelime dene.</div>'}
 const helpBtn=document.createElement('button');helpBtn.id='helpBtn';helpBtn.textContent='?';helpBtn.title='Bu ekran ne işe yarıyor?';$('.header-actions').insertBefore(helpBtn,$('#menu'));helpBtn.onclick=tutorial;
 $('#tabLogin').onclick=()=>{registerMode=false;$('#displayWrap').hidden=true;$('#tabLogin').classList.add('active');$('#tabRegister').classList.remove('active');$('#authSubmit').textContent='Kapıyı Aç'};$('#tabRegister').onclick=()=>{registerMode=true;$('#displayWrap').hidden=false;$('#tabRegister').classList.add('active');$('#tabLogin').classList.remove('active');$('#authSubmit').textContent='Hesap Oluştur'};
-$('#authSubmit').onclick=async()=>{if(!db)return $('#authMsg').textContent='Supabase ayarı eksik';let fn=registerMode?'account_register_v54':'account_login_v54',args=registerMode?{p_username:$('#authUser').value,p_password:$('#authPass').value,p_display:$('#authDisplay').value}:{p_username:$('#authUser').value,p_password:$('#authPass').value};$('#authMsg').textContent='Bekle...';let {data,error}=await db.rpc(fn,args);if(error||!data?.length)return $('#authMsg').textContent=error?.message||'Kullanıcı adı veya şifre yanlış';auth={id:data[0].user_id,name:data[0].display_name,sessionToken:data[0].session_token};localStorage.setItem('kadim-auth',JSON.stringify(auth));await refreshCampaigns()};
+$('#authSubmit').onclick=async()=>{
+ if(!db)return $('#authMsg').textContent='Supabase ayarı eksik';
+ const button=$('#authSubmit');if(button.disabled)return;
+ const fn=registerMode?'account_register_v54':'account_login_v54';
+ const args={p_username:$('#authUser').value,p_password:$('#authPass').value};
+ if(registerMode)args.p_display=$('#authDisplay').value;
+ button.disabled=true;$('#authMsg').textContent='Bekle…';
+ try{
+  const {data,error}=await db.rpc(fn,args);
+  if(error||!data?.length)return $('#authMsg').textContent=error?.message||'Kullanıcı adı veya şifre yanlış';
+  auth={id:data[0].user_id,name:data[0].display_name,sessionToken:data[0].session_token};
+  localStorage.setItem('kadim-auth',JSON.stringify(auth));$('#authPass').value='';
+  await refreshCampaigns();
+ }catch{$('#authMsg').textContent='Bağlantı kurulamadı. Tekrar deneyin.'}
+ finally{button.disabled=false}
+};
+for(const input of ['#authUser','#authPass','#authDisplay'])$(input)?.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#authSubmit').click()}
+});
 $('#newCampaign').onclick=()=>modal('Macera Salonu',field('newCampName','Yeni kampanya adı')+'<button class="primary" id="createCampaign">DM olarak kur</button><hr>'+field('joinCampCode','Oda kodu')+'<button class="ghost" id="joinCampaign">Oyuncu olarak katıl</button>');document.addEventListener('click',async e=>{if(e.target.id==='lobbyCreate'||e.target.id==='createCampaign'){let name=$('#newCampName')?.value||prompt('Kampanya adı');if(!name)return;let {data,error}=await db.rpc('campaign_create_v2',{p_user:auth.id,p_name:name});if(error)return alert(error.message);$('#modal').close();await refreshCampaigns(data[0].campaign_id)}if(e.target.id==='lobbyJoin'||e.target.id==='joinCampaign'){let code=$('#lobbyCode')?.value||$('#joinCampCode')?.value;if(!code)return;let {data,error}=await db.rpc('campaign_join_v2',{p_user:auth.id,p_code:code});if(error||!data)return alert('Oda bulunamadı');$('#modal').close();await refreshCampaigns()}});
 $('#campaignSelect').onchange=e=>loadCampaign(e.target.value);$('#nav').onclick=e=>{let b=e.target.closest('[data-page]');if(b){page=b.dataset.page;document.body.classList.remove('menu');render()}};$('#menu').onclick=()=>document.body.classList.toggle('menu');$('#quickRoll').onclick=()=>roll(20);$('#homeLink').onclick=e=>{e.preventDefault();showLobby()};$('#logoutBtn').onclick=async()=>{window.voiceDisconnect?.(false);if(auth?.sessionToken)await db.rpc('account_session_logout_v54',{p_session_token:auth.sessionToken});localStorage.removeItem('kadim-auth');location.reload()};$('#exportBtn').onclick=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=url;a.download=(current?.name||'kampanya')+'-yedek.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),0)};
 setInterval(()=>syncFromServer(false),30000);setInterval(()=>{if(page==='pacts')loadPacts(true)},5000);
-loadGuideText().catch(()=>{});if(auth)refreshCampaigns();
+function endAccountSession(message){
+ window.voiceDisconnect?.(false);
+ stopRealtime();clearTimeout(saveTimer);
+ auth=null;current=null;
+ localStorage.removeItem('kadim-auth');
+ sessionStorage.setItem('kadim-account-notice',message);
+ location.reload();
+}
+let accountStatusPending=false;
+async function checkAccountSession(startup=false){
+ const session=auth;if(!session||!db||accountStatusPending)return;
+ if(!session.sessionToken)return endAccountSession('Oturumunuzu yenilemek için tekrar giriş yapın.');
+ accountStatusPending=true;
+ try{
+  const {data,error}=await db.rpc('account_status_v85',{p_session_token:session.sessionToken});
+  if(auth!==session)return;
+  if(data?.active===false)return endAccountSession(data.message);
+  if(startup){
+   if(data?.active===true||error?.code==='PGRST202')await refreshCampaigns();
+   else $('#authMsg').textContent='Oturum kontrol edilemedi. Tekrar giriş yapın.';
+  }
+ }catch{
+  if(startup&&auth===session)$('#authMsg').textContent='Oturum kontrol edilemedi. Tekrar giriş yapın.';
+ }finally{accountStatusPending=false}
+}
+const accountNotice=sessionStorage.getItem('kadim-account-notice');
+if(accountNotice){$('#authMsg').textContent=accountNotice;sessionStorage.removeItem('kadim-account-notice')}
+$('#authMsg').setAttribute('role','status');
+loadGuideText().catch(()=>{});if(auth)checkAccountSession(true);
+setInterval(checkAccountSession,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAccountSession()});
