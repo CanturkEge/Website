@@ -13,6 +13,8 @@ body.admin-mode #appShell[hidden],body.admin-mode #landing[hidden]{display:none!
 .admin-user-row h3 small{display:inline;margin-left:4px}
 .admin-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #adminPager{margin-top:12px}
+.admin-feedback-pager{margin-top:12px}
+.admin-feedback-body{white-space:pre-wrap}
 #adminUserDialog{width:min(500px,calc(100% - 24px))}
 #adminUserDialog label{display:block;margin:10px 0}
 #adminActionResult,#selfDeleteResult{overflow-wrap:anywhere}

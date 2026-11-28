@@ -38,6 +38,7 @@ test.before(async()=>{
  [{campaign_id:campaign}]=await query("select * from campaign_create_v2($1,'Test Kampanya')",[player.user_id]);
  await db.exec(read('supabase/migrations/20261128103415_account_moderation_v85.sql'));
  await db.exec(read('supabase/migrations/20261128103422_require_legacy_game_sessions_v85.sql'));
+ await db.exec(read('supabase/migrations/20261128105024_player_feedback_v85.sql'));
 });
 test.after(async()=>db?.close());
 
@@ -113,4 +114,26 @@ test('restore does not lift an existing ban, and stale or expired deletions cann
  const when=await value("update kadim_moderation_v85.restrictions set deleted_at=now()-interval '31 days' returning deleted_at::text value");
  await assert.rejects(moderate('restore',{deletedAt:when}),{code:'PT409'});
  assert.equal((await users('Mira',true))[0].can_restore,false);
+});
+
+test('feedback goes to the private admin inbox and can be closed and reopened',async()=>{
+ const send=(token,kind='bug')=>as('anon',()=>value('select feedback_submit_v85($1,$2,$3,$4) value',
+  [token,kind,'Defter açılmıyor','Defteri açınca ekran boş kalıyor.']));
+ await assert.rejects(send('fake-token'),{code:'PT401'});
+ await assert.rejects(send(player.session_token),{code:'PT401'});
+ await assert.rejects(send(other.session_token,'other'),{code:'PT400'});
+ assert.equal(await send(other.session_token),true);
+ await assert.rejects(send(other.session_token),{code:'PT429'});
+ await assert.rejects(as('anon',()=>query('select * from kadim_admin_feedback_list_v85($1,$2,false,0)',['admin',adminPassword])),/permission denied/);
+ const inbox=resolved=>as('service_role',()=>query('select * from kadim_admin_feedback_list_v85($1,$2,$3,0)',['admin',adminPassword,resolved]));
+ const [report]=await inbox(false);
+ assert.equal(report.username,'second');
+ assert.equal(report.body,'Defteri açınca ekran boş kalıyor.');
+ const set=(closed,password=adminPassword)=>as('service_role',()=>value('select kadim_admin_feedback_set_v85($1,$2,$3,$4) value',['admin',password,report.id,closed]));
+ await assert.rejects(set(true,'wrong'),{code:'PT401'});
+ assert.equal(await set(true),true);
+ assert.deepEqual(await inbox(false),[]);
+ assert.equal((await inbox(true))[0].title,'Defter açılmıyor');
+ assert.equal(await set(false),true);
+ assert.equal((await inbox(false))[0].id,report.id);
 });

@@ -17,6 +17,7 @@ Profesyonel baseline: `0ed6a2a` (`chore(website): establish professional baselin
 - Ses erişimi: ham değeri yalnız istemcide bulunan, veritabanında SHA-256 özeti tutulan `account_sessions_v54`
 - Admin erişimi: bcrypt özeti + yalnız service-role erişimli RPC'ler + Supabase `kadim-admin` Edge Function
 - Hesap moderasyonu ayrı ve kapalı şemada tutulur. Silme erişimi kapatır, verileri korur; yönetici 30 gün içinde geri alabilir. Oyuncunun kendi silme işlemi de denetim kaydı oluşturur.
+- Hata ve öneri bildirimleri giriş yapmış oyunculardan toplanır ve yalnız yönetici panelinden okunup kapatılabilir.
 - Build 85 istemcisi eski oyun RPC'lerine oturum anahtarı gönderir. İlgili SQL uygulandıktan sonra eski açık sayfaların yenilenmesi gerekir.
 - Karakter silme: DM doğrulamalı atomik `character_delete_dm_v56` RPC'si
 - Ses moderasyonu: DM tarafından LiveKit `canPublish` / `canSubscribe` izin yönetimi

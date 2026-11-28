@@ -6,6 +6,7 @@
 - Yönetici panelinde hesap arama, süreli uzaklaştırma, süresiz ban, kaldırma ve hesap silme.
 - Oyuncuya uzaklaştırma nedeni, süre ve İstanbul saatine göre bitiş gösterilir. Mevcut oturum anahtarları geçersiz kılınır.
 - Yönetici ve oyuncu kaynaklı hesap silmeleri işlem günlüğüne kaydedilir; yönetici hesabı 30 gün boyunca günlüğün içinden de geri açabilir. Hesap, üyelik ve karakter kayıtları otomatik olarak yok edilmez.
+- Oyuncular hata ve öneri gönderebilir; yönetici gelen kutusunda bunları okuyabilir, kapatabilir ve yeniden açabilir.
 - Masaüstünde giriş ekranının altında oyun paneli görünmez; Enter ile giriş ve bağlantı hatasından dönüş desteklenir.
 
 ## v84 — Menü ve Veritabanı İstek Döngüsü Hotfix'i

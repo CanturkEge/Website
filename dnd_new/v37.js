@@ -6,7 +6,7 @@ const V37_PATCH_NOTES=[
   {
     version:'3.12.0',build:'Build 85',title:'Hesap Yönetimi ve Uzaklaştırma',tag:'YÖNETİM',tone:'current',
     summary:'Yönetici hesapları arayabilir, uzaklaştırabilir ve silinen hesapları 30 gün içinde geri açabilir.',
-    added:['Uzaklaştırma sebebi ve bitiş zamanı giriş ekranında gösterilir.','Hesabım bölümünden kullanıcı adı ve şifreyi onaylayarak hesap silme.','Yönetici ve oyuncu kaynaklı işlemler yönetim günlüğünde tutulur.'],
+    added:['Uzaklaştırma sebebi ve bitiş zamanı giriş ekranında gösterilir.','Hesabım bölümünden kullanıcı adı ve şifreyi onaylayarak hesap silme.','Yönetici ve oyuncu kaynaklı işlemler yönetim günlüğünde tutulur.','Hata bildirimi ve öneriler yönetici gelen kutusuna gönderilebilir.'],
     fixed:['Masaüstünde giriş ekranı açıkken boş oyun paneli gizlenir.','Giriş, Enter tuşuyla gönderilebilir ve bağlantı hatasında yeniden denenebilir.'],
     changed:['Uzaklaştırma ve silme aktif oyun oturumlarını geçersiz kılar.','Hesap silindiğinde kampanya ve karakter kayıtları korunur.']
   },

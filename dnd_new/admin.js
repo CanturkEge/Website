@@ -28,12 +28,17 @@ function renderAdminPanel(){
  document.body.classList.add('admin-mode');
  $('#appShell').hidden=true;$('#landing').hidden=true;
  document.body.insertAdjacentHTML('beforeend',`<main class="admin-shell"><header class="admin-head"><div><small>KADİM MASA • SUNUCU YÖNETİMİ</small><h1>Admin Paneli</h1><p>Kampanyalar, kullanıcılar ve işlem geçmişi.</p></div><button id="adminLogout" class="ghost">Çıkış</button></header>
- <nav class="admin-tabs" aria-label="Yönetim bölümleri"><button type="button" data-admin-view="campaigns" aria-pressed="true">Kampanyalar</button><button type="button" data-admin-view="users" aria-pressed="false">Kullanıcılar</button><button type="button" data-admin-view="logs" aria-pressed="false">İşlem Günlüğü</button></nav>
+ <nav class="admin-tabs" aria-label="Yönetim bölümleri"><button type="button" data-admin-view="campaigns" aria-pressed="true">Kampanyalar</button><button type="button" data-admin-view="users" aria-pressed="false">Kullanıcılar</button><button type="button" data-admin-view="logs" aria-pressed="false">İşlem Günlüğü</button><button type="button" data-admin-view="feedback" aria-pressed="false">Hata ve Öneriler</button></nav>
  <div id="adminCampaignView"><section id="adminStats" class="admin-stats"></section><section id="adminCampaigns" class="admin-list"></section></div>
  <section id="adminUserView" hidden>
   <form id="adminUserFilter" class="admin-filter"><label>Kullanıcı ara<input class="input" name="search" maxlength="100" placeholder="Kullanıcı adı veya görünen ad"></label><label>Liste<select name="kind" class="input"><option value="current">Mevcut hesaplar</option><option value="deleted">Silinmiş hesaplar</option></select></label><button class="ghost">Ara / Yenile</button></form>
   <p id="adminUserResult" role="status"></p><div id="adminUserRows" class="admin-list"></div>
   <div id="adminPager" class="admin-actions"><button type="button" id="adminPrev" class="ghost">Önceki</button><button type="button" id="adminNext" class="ghost">Sonraki</button></div>
+ </section>
+ <section id="adminFeedbackView" hidden>
+  <div class="admin-filter"><label>Hata ve öneriler<select id="adminFeedbackStatus" class="input"><option value="open">Açık bildirimler</option><option value="closed">Kapatılan bildirimler</option></select></label><button type="button" id="adminFeedbackReload" class="ghost">Yenile</button></div>
+  <p id="adminFeedbackResult" role="status"></p><div id="adminFeedbackRows" class="admin-list"></div>
+  <div class="admin-actions admin-feedback-pager"><button type="button" id="adminFeedbackPrev" class="ghost">Önceki</button><button type="button" id="adminFeedbackNext" class="ghost">Sonraki</button></div>
  </section>
  <dialog id="adminUserDialog"><form id="adminActionForm">
   <h2 id="adminActionTitle"></h2><p id="adminActionDetail"></p>
@@ -44,11 +49,11 @@ function renderAdminPanel(){
  </form></dialog></main>`);
  document.querySelector('#adminLogout').onclick=()=>location.reload();
  document.addEventListener('click',async e=>{let b=e.target.closest('[data-admin-delete]');if(!b)return;let name=b.dataset.name;if(!confirm(`“${name}” kampanyası ve içindeki tüm karakterler kalıcı olarak silinecek. Emin misin?`))return;let typed=prompt('Onaylamak için kampanya adını aynen yaz:', '');if(typed!==name)return alert('Kampanya adı eşleşmedi; silme iptal edildi.');b.disabled=true;b.textContent='Siliniyor…';try{await adminRequest('delete',{campaignId:b.dataset.adminDelete})}catch(error){b.disabled=false;b.textContent='Kampanyayı Sil';return alert(error.message)}await loadAdminCampaigns()});
- bindAdminUsers();
+ bindAdminUsers(bindAdminFeedback());
  loadAdminCampaigns();
 }
 
-function bindAdminUsers(){
+function bindAdminUsers(loadFeedback){
  const filter=$('#adminUserFilter'),rows=$('#adminUserRows'),result=$('#adminUserResult'),prev=$('#adminPrev'),next=$('#adminNext');
  const dialog=$('#adminUserDialog'),form=$('#adminActionForm'),submit=$('#adminActionSubmit'),cancel=$('#adminActionCancel');
  const labels={active:'Aktif',deleted:'Silinmiş',banned:'Süresiz banlı',timeout:'Süreli uzaklaştırma',ban:'Ban',lift:'Uzaklaştırmayı kaldır',delete:'Hesabı sil',restore:'Hesabı geri aç'};
@@ -92,8 +97,10 @@ function bindAdminUsers(){
   view=tab.dataset.adminView;offset=0;revision++;
   document.querySelectorAll('[data-admin-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===tab)));
   $('#adminCampaignView').hidden=view!=='campaigns';
-  $('#adminUserView').hidden=view==='campaigns';filter.hidden=view!=='users';
-  if(view!=='campaigns')load();
+  $('#adminUserView').hidden=view!=='users'&&view!=='logs';filter.hidden=view!=='users';
+  $('#adminFeedbackView').hidden=view!=='feedback';
+  if(view==='feedback')loadFeedback();
+  else if(view==='users'||view==='logs')load();
  });
  filter.onsubmit=e=>{e.preventDefault();offset=0;load()};
  filter.elements.kind.onchange=()=>{offset=0;load()};
@@ -132,6 +139,43 @@ function bindAdminUsers(){
  };
 }
 
+function bindAdminFeedback(){
+ const filter=$('#adminFeedbackStatus'),rows=$('#adminFeedbackRows'),result=$('#adminFeedbackResult');
+ const prev=$('#adminFeedbackPrev'),next=$('#adminFeedbackNext');
+ let offset=0,revision=0,visible=[],saving=false;
+ async function load(message=''){
+  const ticket=++revision;
+  rows.replaceChildren();visible=[];prev.disabled=next.disabled=true;result.textContent='Yükleniyor…';
+  try{
+   const data=await adminRequest('feedback-list',{resolved:filter.value==='closed',offset});
+   if(ticket!==revision)return;
+   visible=(data||[]).slice(0,25);
+   rows.innerHTML=visible.map((row,i)=>`<article class="admin-user-row"><div>
+     <small>${row.kind==='bug'?'Hata bildirimi':'Öneri'} · @${esc(row.username)} · ${esc(adminIstanbulDate(row.created_at))}</small>
+     <h3>${esc(row.title)}</h3><p class="admin-feedback-body">${esc(row.body)}</p>
+     ${row.resolved_at?`<small>Kapatıldı: ${esc(adminIstanbulDate(row.resolved_at))}</small>`:''}
+     </div><div class="admin-actions"><button type="button" class="ghost" data-feedback-row="${i}">${row.resolved_at?'Yeniden aç':'Kapat'}</button></div></article>`).join('')||'<div class="empty">Bu listede bildirim yok.</div>';
+   prev.disabled=offset===0;next.disabled=(data?.length||0)<26;
+   result.textContent=message||(visible.length?`Kayıt ${offset+1}–${offset+visible.length}`:'');
+  }catch(error){if(ticket===revision)result.textContent=error.message}
+ }
+ const reset=()=>{offset=0;load()};
+ filter.onchange=reset;$('#adminFeedbackReload').onclick=reset;
+ prev.onclick=()=>{offset=Math.max(0,offset-25);load()};
+ next.onclick=()=>{offset+=25;load()};
+ rows.onclick=async e=>{
+  const button=e.target.closest('[data-feedback-row]'),row=button&&visible[Number(button.dataset.feedbackRow)];
+  if(!row||saving)return;
+  saving=button.disabled=true;
+  try{
+   await adminRequest('feedback-set',{reportId:row.id,resolved:!row.resolved_at});
+   offset=0;await load(row.resolved_at?'Bildirim yeniden açıldı.':'Bildirim kapatıldı.');
+  }catch(error){result.textContent=error.message}
+  finally{saving=button.disabled=false}
+ };
+ return reset;
+}
+
 const normalAuthSubmit=document.querySelector('#authSubmit').onclick;
 document.querySelector('#authSubmit').onclick=async()=>{
  const button=document.querySelector('#authSubmit');if(button.disabled)return;
@@ -151,6 +195,29 @@ document.querySelector('#authSubmit').onclick=async()=>{
 const accountButton=document.createElement('button');
 accountButton.type='button';accountButton.textContent='Hesabım';
 document.querySelector('#logoutBtn').before(accountButton);
+const feedbackButton=document.createElement('button');
+feedbackButton.type='button';feedbackButton.textContent='Hata Bildir / Öneri Gönder';
+accountButton.before(feedbackButton);
+feedbackButton.onclick=()=>{
+ if(!auth?.sessionToken)return;
+ modal('Hata Bildir / Öneri Gönder',`<p>Bildirim yalnız site yönetiminin gelen kutusuna gider.</p>
+ <label>Tür<select id="feedbackKind" class="input"><option value="bug">Hata bildirimi</option><option value="suggestion">Öneri</option></select></label>
+ <label>Başlık<input id="feedbackTitle" class="input" maxlength="120" placeholder="Örn. Defter açılmıyor"></label>
+ <label>Açıklama<textarea id="feedbackBody" class="input" rows="5" maxlength="2000" placeholder="Sorun hangi ekranda oldu? Hangi adımlarla tekrar oluyor?"></textarea></label>
+ <p id="feedbackResult" role="status"></p><button type="button" id="feedbackSend" class="primary">Gönder</button>`);
+ const button=$('#feedbackSend'),result=$('#feedbackResult'),title=$('#feedbackTitle'),body=$('#feedbackBody'),kind=$('#feedbackKind');
+ button.onclick=async()=>{
+  const subject=title.value.trim(),message=body.value.trim();
+  if(subject.length<5||message.length<10){result.textContent='Başlık en az 5, açıklama en az 10 karakter olmalı.';return}
+  button.disabled=title.disabled=body.disabled=kind.disabled=true;result.textContent='Gönderiliyor…';
+  try{
+   const {data,error}=await db.rpc('feedback_submit_v85',{p_session_token:auth.sessionToken,p_kind:kind.value,p_title:subject,p_body:message});
+   if(error||data!==true)throw Error(error?.message||'Bildirim gönderilemedi.');
+   result.textContent='Bildirimin yöneticiye iletildi.';
+   button.textContent='Gönderildi';
+  }catch(error){result.textContent=error.message;button.disabled=title.disabled=body.disabled=kind.disabled=false}
+ };
+};
 accountButton.onclick=()=>{
  if(!auth?.sessionToken)return;
  modal('Hesabım',`<p>Hesabını silersen oturumların kapanır. Kampanya ve karakter kayıtların korunur. Bir yönetici 30 gün içinde hesabını geri açabilir.</p>

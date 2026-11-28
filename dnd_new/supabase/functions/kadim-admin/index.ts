@@ -14,9 +14,9 @@ Deno.serve(async (request) => {
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
-    const { action, username, password, campaignId, offset, search, deleted, userId, operation, reason, minutes, deletedAt } = await request.json();
+    const { action, username, password, campaignId, offset, search, deleted, userId, operation, reason, minutes, deletedAt, resolved, reportId } = await request.json();
     if (typeof username !== "string" || typeof password !== "string" || !username || !password ||
-        !["login", "list", "delete", "users", "user-logs", "user-action"].includes(action)) {
+        !["login", "list", "delete", "users", "user-logs", "user-action", "feedback-list", "feedback-set"].includes(action)) {
       return json({ error: "Eksik veya geçersiz admin isteği" }, 400);
     }
     if (action === "delete" && !campaignId) return json({ error: "Kampanya kimliği eksik" }, 400);
@@ -43,6 +43,17 @@ Deno.serve(async (request) => {
       case "user-logs":
         rpc = "kadim_admin_user_audit_v85";
         body = { ...credentials, p_offset: pageOffset };
+        break;
+      case "feedback-list":
+        rpc = "kadim_admin_feedback_list_v85";
+        body = { ...credentials, p_resolved: resolved === true, p_offset: pageOffset };
+        break;
+      case "feedback-set":
+        if (typeof reportId !== "string" || !/^[1-9]\d{0,18}$/.test(reportId) || typeof resolved !== "boolean") {
+          return json({ error: "Geçersiz bildirim veya işlem." }, 400);
+        }
+        rpc = "kadim_admin_feedback_set_v85";
+        body = { ...credentials, p_id: reportId, p_resolved: resolved };
         break;
       case "user-action":
         if (typeof userId !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(userId) ||

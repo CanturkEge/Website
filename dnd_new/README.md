@@ -21,7 +21,8 @@ Güncel teknik gerçekler için [`PROJECT_STATE.md`](PROJECT_STATE.md), görevde
 
 > SQL dosyalarını tekrar çalıştırmadan önce içeriğini ve hedef Supabase projesini kontrol et. Canlı veriye karşı körlemesine SQL çalıştırma.
 
-Build 85 dağıtımı: önce `20261128103415_account_moderation_v85.sql`, sonra Build 85
+Build 85 dağıtımı: önce `20261128103415_account_moderation_v85.sql` ve
+`20261128105024_player_feedback_v85.sql`, sonra Build 85
 web dosyaları. Yeni istemci yayımlandıktan sonra `20261128103422_require_legacy_game_sessions_v85.sql`
 ile eski oyun RPC’lerine oturum zorunluluğunu uygula ve `kadim-admin` Edge Function’ını yayımla.
 Önceden açık sekmeler sayfayı yenilemelidir. Eski `admin-update.sql` dosyasını yeniden
