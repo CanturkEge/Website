@@ -4,6 +4,13 @@ let v37PatchOrder='desc';
 
 const V37_PATCH_NOTES=[
   {
+    version:'3.12.1',build:'Build 85.1',title:'Yönetici Oda Kontrolü',tag:'YÖNETİM',tone:'current',
+    summary:'Admin paneli aktif odaları gösterir; oda koduyla veya listeden oda kontrolü açılabilir.',
+    added:['Yönetim bildirimi, temel oda ve karakter kontrolleri ve görünür Site Yönetimi ses katılımı.'],
+    fixed:[],
+    changed:['Oda kontrolleri asıl DM ve kampanya üye listesini değiştirmez.']
+  },
+  {
     version:'3.12.0',build:'Build 85',title:'Hesap Yönetimi ve Uzaklaştırma',tag:'YÖNETİM',tone:'current',
     summary:'Yönetici hesapları arayabilir, uzaklaştırabilir ve silinen hesapları 30 gün içinde geri açabilir.',
     added:['Uzaklaştırma sebebi ve bitiş zamanı giriş ekranında gösterilir.','Hesabım bölümünden kullanıcı adı ve şifreyi onaylayarak hesap silme.','Yönetici ve oyuncu kaynaklı işlemler yönetim günlüğünde tutulur.','Hata bildirimi ve öneriler yönetici gelen kutusuna gönderilebilir.'],

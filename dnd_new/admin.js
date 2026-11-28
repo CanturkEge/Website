@@ -14,14 +14,21 @@ function adminDate(value){return new Date(value).toLocaleString('tr-TR',{dateSty
 function adminIstanbulDate(value){
  return value?new Date(value).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Istanbul'})+' (TSİ)':'—';
 }
+let adminCampaignRows=[];
 async function loadAdminCampaigns(){
  const area=document.querySelector('#adminCampaigns');
  if(area)area.innerHTML='<div class="empty">Kayıtlar açılıyor…</div>';
  let rows;
  try{rows=await adminRequest('list')}catch(error){if(area)area.innerHTML=`<div class="admin-error">${esc(error.message)}<br><small>Admin Edge Function yapılandırmasını kontrol et.</small></div>`;return}
- rows=rows||[];const members=rows.reduce((n,x)=>n+(+x.member_count||0),0),characters=rows.reduce((n,x)=>n+(+x.character_count||0),0);
+ rows=adminCampaignRows=rows||[];const members=rows.reduce((n,x)=>n+(+x.member_count||0),0),characters=rows.reduce((n,x)=>n+(+x.character_count||0),0);
  document.querySelector('#adminStats').innerHTML=`<article><b>${rows.length}</b><span>Kampanya</span></article><article><b>${members}</b><span>Üyelik</span></article><article><b>${characters}</b><span>Karakter</span></article>`;
- area.innerHTML=rows.map(x=>`<article class="admin-campaign"><div><small>${esc(x.code)} • ${x.age_days===0?'Bugün açıldı':x.age_days+' gündür açık'}</small><h3>${esc(x.name)}</h3><p>DM: <b>${esc(x.dm_name)}</b></p></div><div class="admin-meta"><span>${x.member_count} üye</span><span>${x.character_count} karakter</span><span>Kuruluş: ${adminDate(x.created_at)}</span><span>Son kayıt: ${adminDate(x.updated_at)}</span></div><button class="danger" data-admin-delete="${x.id}" data-name="${esc(x.name)}">Kampanyayı Sil</button></article>`).join('')||'<div class="empty">Sunucuda kampanya yok.</div>';
+ renderAdminCampaigns();
+}
+function renderAdminCampaigns(){
+ const active=$('#adminActiveOnly').checked;
+ const rows=adminCampaignRows.filter(x=>!active||Number(x.online_count)>0)
+  .sort((a,b)=>Number(b.online_count||0)-Number(a.online_count||0));
+ $('#adminCampaigns').innerHTML=rows.map(x=>`<article class="admin-campaign"><div><small>${esc(x.code)} • ${Number(x.online_count||0)} aktif</small><h3>${esc(x.name)}</h3><p>DM: <b>${esc(x.dm_name)}</b></p></div><div class="admin-meta"><span>${Number(x.member_count)} üye</span><span>${Number(x.character_count)} karakter</span><span>Kuruluş: ${adminDate(x.created_at)}</span><span>Son kayıt: ${adminDate(x.updated_at)}</span></div><div class="admin-actions"><button class="primary" data-staff-room="${esc(x.id)}">Odayı Aç</button><button class="danger" data-admin-delete="${esc(x.id)}" data-name="${esc(x.name)}">Sil</button></div></article>`).join('')||`<div class="empty">${active?'Şu anda aktif oyuncu görünen kampanya yok.':'Sunucuda kampanya yok.'}</div>`;
 }
 function renderAdminPanel(){
  document.body.classList.remove('landing-mode');
@@ -29,7 +36,9 @@ function renderAdminPanel(){
  $('#appShell').hidden=true;$('#landing').hidden=true;
  document.body.insertAdjacentHTML('beforeend',`<main class="admin-shell"><header class="admin-head"><div><small>KADİM MASA • SUNUCU YÖNETİMİ</small><h1>Admin Paneli</h1><p>Kampanyalar, kullanıcılar ve işlem geçmişi.</p></div><button id="adminLogout" class="ghost">Çıkış</button></header>
  <nav class="admin-tabs" aria-label="Yönetim bölümleri"><button type="button" data-admin-view="campaigns" aria-pressed="true">Kampanyalar</button><button type="button" data-admin-view="users" aria-pressed="false">Kullanıcılar</button><button type="button" data-admin-view="logs" aria-pressed="false">İşlem Günlüğü</button><button type="button" data-admin-view="feedback" aria-pressed="false">Hata ve Öneriler</button></nav>
- <div id="adminCampaignView"><section id="adminStats" class="admin-stats"></section><section id="adminCampaigns" class="admin-list"></section></div>
+ <div id="adminCampaignView"><section id="adminStats" class="admin-stats"></section>
+ <form id="adminRoomFinder" class="admin-filter"><label>Oda kodu<input id="adminRoomCode" class="input" placeholder="Örn. AB12CD" maxlength="24" required></label><button class="primary">Kodla Aç</button><button type="button" id="adminRefreshRooms" class="ghost">Yenile</button><label class="admin-active-filter"><input type="checkbox" id="adminActiveOnly"> Yalnız aktif odalar</label></form>
+ <p id="adminRoomFinderStatus" role="status"></p><section id="adminCampaigns" class="admin-list"></section></div>
  <section id="adminUserView" hidden>
   <form id="adminUserFilter" class="admin-filter"><label>Kullanıcı ara<input class="input" name="search" maxlength="100" placeholder="Kullanıcı adı veya görünen ad"></label><label>Liste<select name="kind" class="input"><option value="current">Mevcut hesaplar</option><option value="deleted">Silinmiş hesaplar</option></select></label><button class="ghost">Ara / Yenile</button></form>
   <p id="adminUserResult" role="status"></p><div id="adminUserRows" class="admin-list"></div>
@@ -46,11 +55,107 @@ function renderAdminPanel(){
   <label id="adminMinutesField">Süre (dakika)<input class="input" name="minutes" type="number" min="1" max="43200" step="1" value="60"><small>60 dakika = 1 saat · 1.440 dakika = 1 gün</small></label>
   <label id="adminConfirmField">Onay için kullanıcı adını yaz<input class="input" name="confirmation" autocomplete="off"></label>
   <p id="adminActionResult" role="status"></p><div class="admin-actions"><button type="button" id="adminActionCancel" class="ghost">Vazgeç</button><button id="adminActionSubmit" class="primary">Onayla</button></div>
- </form></dialog></main>`);
+ </form></dialog>
+ <dialog id="adminRoom"><div class="admin-room-head"><div><small>SİTE YÖNETİMİ</small><h2 id="adminRoomTitle">Oda Kontrolü</h2></div><button type="button" class="ghost" id="adminRoomClose">Kapat</button></div>
+ <p id="adminRoomStatus" role="status"></p><div id="adminRoomContent"></div>
+ <div class="admin-room-box" id="adminRoomVoice" hidden><h3>Ses odası</h3><p>Katılımcılar seni “Site Yönetimi” olarak görür. Mikrofon başlangıçta kapalıdır.</p>
+ <div class="admin-actions"><button type="button" id="adminVoiceConnect" class="primary">Sese Katıl</button><button type="button" class="ghost" id="adminVoiceMic" disabled>Mikrofonu Aç</button><button type="button" class="ghost" id="adminVoicePlayback" disabled>Sesi Aç</button><button type="button" class="ghost" id="adminVoiceLeave" disabled>Ayrıl</button></div>
+ <p id="adminVoiceStatus" role="status"></p><div id="adminVoiceAudio"></div></div></dialog></main>`);
+ bindAdminRooms();
  document.querySelector('#adminLogout').onclick=()=>location.reload();
  document.addEventListener('click',async e=>{let b=e.target.closest('[data-admin-delete]');if(!b)return;let name=b.dataset.name;if(!confirm(`“${name}” kampanyası ve içindeki tüm karakterler kalıcı olarak silinecek. Emin misin?`))return;let typed=prompt('Onaylamak için kampanya adını aynen yaz:', '');if(typed!==name)return alert('Kampanya adı eşleşmedi; silme iptal edildi.');b.disabled=true;b.textContent='Siliniyor…';try{await adminRequest('delete',{campaignId:b.dataset.adminDelete})}catch(error){b.disabled=false;b.textContent='Kampanyayı Sil';return alert(error.message)}await loadAdminCampaigns()});
  bindAdminUsers(bindAdminFeedback());
  loadAdminCampaigns();
+}
+
+function bindAdminRooms(){
+ const dialog=$('#adminRoom'),content=$('#adminRoomContent'),status=$('#adminRoomStatus'),finder=$('#adminRoomFinderStatus');
+ let roomId='',request=0,busy=false,voice=null,voicePending=false;
+ const voiceStatus=$('#adminVoiceStatus'),join=$('#adminVoiceConnect'),leave=$('#adminVoiceLeave');
+ const mic=$('#adminVoiceMic'),play=$('#adminVoicePlayback'),audio=$('#adminVoiceAudio');
+ function voiceButtons(){
+  join.disabled=Boolean(voice)||voicePending;
+  leave.disabled=!voice||voicePending;mic.disabled=leave.disabled;play.disabled=leave.disabled;
+  mic.textContent=voice?.localParticipant.isMicrophoneEnabled?'Mikrofonu Kapat':'Mikrofonu Aç';
+ }
+ function leaveVoice(){
+  const connection=voice;voice=null;voicePending=false;
+  connection?.disconnect().catch(()=>{});audio.replaceChildren();
+  voiceStatus.textContent='';voiceButtons();
+ }
+ async function open(id,notice=''){
+  const ticket=++request;
+  if(roomId!==id){leaveVoice();roomId=id}
+  if(!dialog.open)dialog.showModal();
+  status.textContent='Oda açılıyor…';content.replaceChildren();$('#adminRoomVoice').hidden=true;
+  try{
+   const room=await adminRequest('room',{campaignId:id,operation:'inspect'});
+   if(ticket!==request||!dialog.open)return;
+   $('#adminRoomTitle').textContent=room.name+' · '+room.code;
+   content.innerHTML=`<div class="admin-room-grid"><section class="admin-room-box"><h3>Üyeler</h3>
+    ${room.roster.map(r=>`<p><b>${esc(r.name)}</b> · ${r.role==='dm'?'DM':'Oyuncu'} · ${r.online?'Aktif':'Çevrimdışı'}</p>`).join('')||'<p>Üye yok.</p>'}
+    <form data-room-op="session"><label>Oturum no<input class="input" type="number" name="value" min="1" max="100000" value="${esc(room.session)}" required></label><button class="ghost">Kaydet</button></form></section>
+    <section class="admin-room-box"><h3>Yönetim Mesajı</h3><form data-room-op="message">
+    <label>Alıcı<select class="input" name="target"><option value="">Tüm üyeler</option>${room.roster.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></label>
+    <label>Mesaj<textarea class="input" name="message" maxlength="600" rows="3" required></textarea></label><button class="primary">Bildirim Olarak Gönder</button></form></section></div>
+    <section class="admin-room-box"><h3>Karakterler</h3>
+    ${room.characters.map(c=>`<form data-room-op="hp" data-character="${esc(c.id||'')}" class="admin-hp-row"><div><b>${esc(c.name||'İsimsiz')}</b><small>Seviye ${esc(c.level||'—')} · ${esc(c.hp??'—')} / ${esc(c.maxHp??'—')} HP</small></div>
+    ${c.id&&/^\d{1,8}$/.test(String(c.maxHp))?`<label>Can puanı<input class="input" type="number" name="value" min="0" max="${esc(c.maxHp)}" value="${esc(c.hp??'')}" required></label><button class="ghost">Kaydet</button>`:''}</form>`).join('')||'<p>Karakter yok.</p>'}
+    </section><section class="admin-room-box"><h3>Yönetim Kayıtları</h3>
+    ${room.history.map(row=>`<p>${esc(adminIstanbulDate(row.created_at))} · ${esc(row.actor)} · ${esc(row.detail)}</p>`).join('')}</section>`;
+   $('#adminRoomVoice').hidden=false;status.textContent=notice;
+  }catch(error){if(ticket===request) status.textContent=error.message}
+ }
+ $('#adminRoomFinder').onsubmit=e=>{
+  e.preventDefault();finder.textContent='';
+  const code=$('#adminRoomCode').value.trim().toUpperCase();
+  const selected=adminCampaignRows.find(row=>String(row.code).toUpperCase()===code);
+  if(!selected){finder.textContent='Bu kodla kampanya bulunamadı.';return}
+  open(selected.id);
+ };
+ $('#adminRefreshRooms').onclick=()=>loadAdminCampaigns();
+ $('#adminActiveOnly').onchange=()=>renderAdminCampaigns();
+ $('#adminCampaigns').onclick=e=>{const target=e.target.closest('[data-staff-room]');if(target)open(target.dataset.staffRoom)};
+ $('#adminRoomClose').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{request++;roomId='';leaveVoice()});
+ content.addEventListener('submit',async e=>{
+  e.preventDefault();const form=e.target,operation=form.dataset.roomOp,id=roomId;
+  if(!operation||!id||busy)return;
+  const values=new FormData(form),button=form.querySelector('button');
+  busy=button.disabled=true;status.textContent='İşlem yapılıyor…';
+  try{
+   await adminRequest('room',{campaignId:id,operation,value:values.has('value')?Number(values.get('value')):null,
+    characterId:form.dataset.character,targetId:values.get('target')||null,message:values.get('message')});
+   if(dialog.open&&id===roomId) await open(id,operation==='message'?'Yönetim mesajı gönderildi.':'Kayıt güncellendi.');
+  }catch(error){if(id===roomId)status.textContent=error.message}
+  finally{busy=button.disabled=false}
+ });
+ join.onclick=async()=>{
+  const sdk=window.LivekitClient,id=roomId;
+  if(!id||voice||voicePending)return;
+  if(!sdk){voiceStatus.textContent='Ses kütüphanesi yüklenemedi.';return}
+  voicePending=true;voiceButtons();voiceStatus.textContent='Bağlanıyor…';
+  const connection=new sdk.Room();
+  const audioReady=connection.startAudio().catch(()=>false);
+  voice=connection;
+  connection.on(sdk.RoomEvent.TrackSubscribed,track=>{
+   if(track.kind===sdk.Track.Kind.Audio&&voice===connection)audio.append(track.attach());
+  });
+  connection.on(sdk.RoomEvent.TrackUnsubscribed,track=>track.detach().forEach(el=>el.remove()));
+  connection.on(sdk.RoomEvent.Disconnected,()=>{if(voice===connection){voice=null;voicePending=false;audio.replaceChildren();voiceButtons();voiceStatus.textContent='Bağlantı kapandı.'}});
+  try{
+   const data=await adminRequest('room',{campaignId:id,operation:'voice'});
+   if(voice!==connection||!dialog.open)return;
+   await connection.connect(data.serverUrl,data.participantToken);
+   if(voice!==connection||!dialog.open){connection.disconnect().catch(()=>{});return}
+   await audioReady;voiceStatus.textContent='Site Yönetimi olarak bağlandın.';
+  }catch(error){if(voice===connection){leaveVoice();voiceStatus.textContent=error.message}}
+  finally{if(voice===connection){voicePending=false;voiceButtons()}}
+ };
+ leave.onclick=leaveVoice;
+ mic.onclick=async()=>{if(!voice)return;try{await voice.localParticipant.setMicrophoneEnabled(!voice.localParticipant.isMicrophoneEnabled);voiceButtons()}catch(error){voiceStatus.textContent=error.message}};
+ play.onclick=()=>voice?.startAudio().catch(error=>{voiceStatus.textContent=error.message});
+ window.addEventListener('pagehide',leaveVoice);
 }
 
 function bindAdminUsers(loadFeedback){

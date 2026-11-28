@@ -20,3 +20,16 @@ body.admin-mode #appShell[hidden],body.admin-mode #landing[hidden]{display:none!
 #adminActionResult,#selfDeleteResult{overflow-wrap:anywhere}
 #authMsg{white-space:pre-line;overflow-wrap:anywhere}
 @media(max-width:760px){.admin-user-row{align-items:stretch;flex-direction:column}}
+.admin-filter label.admin-active-filter{flex:0 1 auto;align-self:center}
+#adminRoom{width:min(920px,calc(100% - 28px));max-height:88dvh;overflow:auto}
+.admin-room-head,.admin-hp-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.admin-room-head h2{margin:4px 0}
+.admin-room-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-room-box{margin:10px 0;padding:14px;border:1px solid #503323;background:#180f0a}
+.admin-room-box h3{margin:0 0 8px}
+.admin-room-box p{margin:6px 0;overflow-wrap:anywhere}
+.admin-room-box form label{display:block;margin:6px 0}
+.admin-hp-row{padding:8px 0;flex-wrap:wrap}
+.admin-hp-row small{display:block}
+.admin-hp-row input{width:100px}
+@media(max-width:650px){.admin-room-grid{grid-template-columns:1fr;gap:0}}

@@ -25,12 +25,14 @@ test.before(async()=>{
  db=new PGlite({extensions:{pgcrypto}});
  await db.exec('create role anon; create role authenticated; create role service_role bypassrls; create schema extensions;');
  await db.exec(read('supabase-setup.sql'));
+ await db.exec(read('session-update.sql'));
  await db.exec(read('v54-update.sql'));
  const admin=read('admin-update.sql');
  const adminTable=admin.slice(admin.indexOf('create table'),admin.indexOf('alter table'));
  const adminFn=admin.slice(admin.indexOf('create or replace function public.kadim_admin_valid'),admin.indexOf('create or replace function public.campaign_delete_dm'));
+ const campaignList=admin.slice(admin.indexOf('create or replace function public.kadim_admin_campaign_list'),admin.indexOf('create or replace function public.kadim_admin_campaign_delete'));
  const session=read('v66-update.sql').match(/create or replace function public\.v66_session_user[\s\S]+?\$\$;/)[0];
- await db.exec(adminTable+adminFn+session+
+ await db.exec(adminTable+adminFn+campaignList+session+
   'grant select on public.accounts,public.campaign_members to service_role;');
  await query("insert into kadim_admin_settings(singleton,username,password_hash) values(true,'admin',extensions.crypt($1,extensions.gen_salt('bf',4)))",[adminPassword]);
  [player]=await query("select * from account_register_v54('adventurer',$1,'Mira')",[playerPassword]);
@@ -39,6 +41,7 @@ test.before(async()=>{
  await db.exec(read('supabase/migrations/20261128103415_account_moderation_v85.sql'));
  await db.exec(read('supabase/migrations/20261128103422_require_legacy_game_sessions_v85.sql'));
  await db.exec(read('supabase/migrations/20261128105024_player_feedback_v85.sql'));
+ await db.exec(read('supabase/migrations/20261128105923_staff_room_controls_v86.sql'));
 });
 test.after(async()=>db?.close());
 
@@ -136,4 +139,38 @@ test('feedback goes to the private admin inbox and can be closed and reopened',a
  assert.equal((await inbox(true))[0].title,'Defter açılmıyor');
  assert.equal(await set(false),true);
  assert.equal((await inbox(false))[0].id,report.id);
+});
+
+test('room access keeps the roster and private records intact; only members count as active',async()=>{
+ const inspect=(action='inspect',opts={})=>as('service_role',()=>value('select kadim_admin_room_v86($1,$2,$3,$4,$5,$6,$7,$8) value',
+  ['admin',opts.password||adminPassword,campaign,action,opts.value??null,opts.character??null,opts.target??null,opts.message??null]));
+ const ping=token=>as('anon',()=>value('select campaign_presence_ping_v86($1,$2) value',[token,campaign]));
+ const list=async()=>(await as('service_role',()=>query('select kadim_admin_room_list_v86($1,$2) value',['admin',adminPassword])))[0].value;
+ await assert.rejects(as('anon',()=>value('select kadim_admin_room_v86($1,$2,$3,$4) value',['admin',adminPassword,campaign,'inspect'])),/permission denied/);
+ await assert.rejects(inspect('inspect',{password:'wrong'}),{code:'PT401'});
+ assert.equal(await ping(other.session_token),false);
+ await query("insert into campaign_members(campaign_id,user_id,role) values($1,$2,'player')",[campaign,other.user_id]);
+ const originals={session:2,notes:'private DM notes',inventory:[{id:'keep'}],characters:[{id:'hero',name:'Arda',hp:9,maxHp:12,inventory:[{id:'sword'}]}]};
+ await query('update campaigns set state=$2 where id=$1',[campaign,JSON.stringify(originals)]);
+ assert.equal(await ping(other.session_token),true);
+ const secondSession=(await login('second'))[0].session_token;
+ assert.equal(await ping(secondSession),true);
+ assert.equal((await list()).online_count,1);
+ const room=await inspect();
+ assert.deepEqual(room.roster.map(x=>x.role).sort(),['dm','player']);
+ assert.equal(room.roster.find(x=>x.name==='Arda').online,true);
+ assert.equal(room.notes,undefined);assert.equal(room.characters[0].inventory,undefined);
+ await assert.rejects(inspect('hp',{character:'hero',value:13}),{code:'PT400'});
+ await inspect('hp',{character:'hero',value:5});
+ await inspect('session',{value:3});
+ await inspect('message',{message:'Resmî oda kontrolü.',target:other.user_id});
+ await inspect('voice');
+ const state=await value('select state value from campaigns where id=$1',[campaign]);
+ assert.deepEqual(state,{...originals,session:3,characters:[{...originals.characters[0],hp:5}]});
+ assert.equal((await value('select count(*) value from campaign_members where campaign_id=$1',[campaign])).toString(),'2');
+ assert.deepEqual(await query('select title,body,user_id from campaign_notifications where campaign_id=$1',[campaign]),
+  [{title:'Site Yönetimi',body:'Resmî oda kontrolü.',user_id:other.user_id}]);
+ assert.deepEqual((await inspect()).history.slice(1,5).map(row=>row.action),['voice','message','session','hp']);
+ await db.exec("update kadim_moderation_v85.room_presence set last_seen=now()-interval '91 seconds'");
+ assert.equal((await list()).online_count,0);
 });

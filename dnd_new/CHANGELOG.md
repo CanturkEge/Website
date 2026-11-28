@@ -1,5 +1,10 @@
 # Kadim Masa Defteri — Kurulum
 
+## v85.1 — Oda Kontrolü
+
+- Admin paneli oda koduyla açmayı, tıklayarak açmayı ve aktif oyuncusu olan odaları filtrelemeyi destekler.
+- Oda kontrolü asıl DM ve üyelikleri korur. Oturum numarası, karakter can puanı ve yönetim bildirimleri kayda alınır. Sese katılımda “Site Yönetimi” adı görünür.
+
 ## v85 — Hesap Yönetimi ve Uzaklaştırma
 
 - Ürün sürümü **3.12.0**, teknik paket **Build 85**.

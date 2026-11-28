@@ -4,9 +4,9 @@ Kadim Masa Defteri; D&D 5e 2014 kampanyaları için DM ve oyuncu panelleri, kara
 
 ## Güncel sürüm
 
-- Ürün sürümü: **3.12.0**
-- Build/modül sürümü: **v85 / Build 85**
-- Son paket: hesap moderasyonu, işlem geçmişi ve 30 günlük hesap geri açma
+- Ürün sürümü: **3.12.1**
+- Build/modül sürümü: **v85.1 / Build 85.1**
+- Son paket: aktif kampanyalar ve admin oda kontrolü
 - Mimari: statik HTML/CSS, klasik global JavaScript ve Supabase RPC
 
 Güncel teknik gerçekler için [`PROJECT_STATE.md`](PROJECT_STATE.md), görevden dosyaya gitmek için [`PROJECT_INDEX.md`](PROJECT_INDEX.md), eski sürümlerin ayrıntıları için [`CHANGELOG.md`](CHANGELOG.md) kullanılır.
@@ -27,6 +27,11 @@ web dosyaları. Yeni istemci yayımlandıktan sonra `20261128103422_require_lega
 ile eski oyun RPC’lerine oturum zorunluluğunu uygula ve `kadim-admin` Edge Function’ını yayımla.
 Önceden açık sekmeler sayfayı yenilemelidir. Eski `admin-update.sql` dosyasını yeniden
 çalıştırmak gerekli değildir.
+
+Build 85.1 dağıtımı: `20261128105923_staff_room_controls_v86.sql` sonrasında
+`kadim-admin` Edge Function’ını ve web dosyalarını yayımla. Admin odanın DM’ini
+devralmaz; odada yapılan yönetim işlemleri ayrı kaydedilir. Aktiflik, son 90
+saniyede odayı açık tutan geçerli oyuncu oturumuna dayanır.
 
 ## Geliştirme akışı
 
