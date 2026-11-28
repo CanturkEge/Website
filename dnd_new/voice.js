@@ -105,14 +105,15 @@ function voiceConnectedUI(){
 }
 
 function voiceDisconnectedUI(){
-  voiceRoom=null;voiceSetStatus('Bağlı değil');
+  voiceRoom=null;if(!$('#voiceDock'))return;
+  voiceSetStatus('Bağlı değil');
   $('#voiceJoin').hidden=false;$('#voiceMic').hidden=true;$('#voiceDeafen').hidden=true;$('#voiceLeave').hidden=true;
   $('#voiceAudio').replaceChildren();voiceRenderPeople();
 }
 
 function voiceDisconnect(closePanel=true){
   if(voiceRoom){const room=voiceRoom;voiceRoom=null;room.disconnect()}
-  voiceDisconnectedUI();if(closePanel)voiceSetOpen(false);
+  voiceDisconnectedUI();if(closePanel&&$('#voicePanel'))voiceSetOpen(false);
 }
 window.voiceDisconnect=voiceDisconnect;
 

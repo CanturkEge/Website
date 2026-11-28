@@ -25,7 +25,9 @@ async function loadAdminCampaigns(){
 }
 function renderAdminPanel(){
  document.body.classList.remove('landing-mode');
- document.body.innerHTML=`<main class="admin-shell"><header class="admin-head"><div><small>KADİM MASA • SUNUCU YÖNETİMİ</small><h1>Admin Paneli</h1><p>Kampanyalar, kullanıcılar ve işlem geçmişi.</p></div><button id="adminLogout" class="ghost">Çıkış</button></header>
+ document.body.classList.add('admin-mode');
+ $('#appShell').hidden=true;$('#landing').hidden=true;
+ document.body.insertAdjacentHTML('beforeend',`<main class="admin-shell"><header class="admin-head"><div><small>KADİM MASA • SUNUCU YÖNETİMİ</small><h1>Admin Paneli</h1><p>Kampanyalar, kullanıcılar ve işlem geçmişi.</p></div><button id="adminLogout" class="ghost">Çıkış</button></header>
  <nav class="admin-tabs" aria-label="Yönetim bölümleri"><button type="button" data-admin-view="campaigns" aria-pressed="true">Kampanyalar</button><button type="button" data-admin-view="users" aria-pressed="false">Kullanıcılar</button><button type="button" data-admin-view="logs" aria-pressed="false">İşlem Günlüğü</button></nav>
  <div id="adminCampaignView"><section id="adminStats" class="admin-stats"></section><section id="adminCampaigns" class="admin-list"></section></div>
  <section id="adminUserView" hidden>
@@ -39,7 +41,7 @@ function renderAdminPanel(){
   <label id="adminMinutesField">Süre (dakika)<input class="input" name="minutes" type="number" min="1" max="43200" step="1" value="60"><small>60 dakika = 1 saat · 1.440 dakika = 1 gün</small></label>
   <label id="adminConfirmField">Onay için kullanıcı adını yaz<input class="input" name="confirmation" autocomplete="off"></label>
   <p id="adminActionResult" role="status"></p><div class="admin-actions"><button type="button" id="adminActionCancel" class="ghost">Vazgeç</button><button id="adminActionSubmit" class="primary">Onayla</button></div>
- </form></dialog></main>`;
+ </form></dialog></main>`);
  document.querySelector('#adminLogout').onclick=()=>location.reload();
  document.addEventListener('click',async e=>{let b=e.target.closest('[data-admin-delete]');if(!b)return;let name=b.dataset.name;if(!confirm(`“${name}” kampanyası ve içindeki tüm karakterler kalıcı olarak silinecek. Emin misin?`))return;let typed=prompt('Onaylamak için kampanya adını aynen yaz:', '');if(typed!==name)return alert('Kampanya adı eşleşmedi; silme iptal edildi.');b.disabled=true;b.textContent='Siliniyor…';try{await adminRequest('delete',{campaignId:b.dataset.adminDelete})}catch(error){b.disabled=false;b.textContent='Kampanyayı Sil';return alert(error.message)}await loadAdminCampaigns()});
  bindAdminUsers();

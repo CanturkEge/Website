@@ -149,6 +149,10 @@ function endAccountSession(message){
  stopRealtime();clearTimeout(saveTimer);
  auth=null;current=null;
  localStorage.removeItem('kadim-auth');
+ document.body.classList.remove('menu');
+ document.body.classList.add('landing-mode');
+ $('#modal')?.close();
+ $('#authMsg').textContent=message;
  sessionStorage.setItem('kadim-account-notice',message);
  location.reload();
 }
