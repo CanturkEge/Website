@@ -1,5 +1,11 @@
 # Kadim Masa Defteri — Kurulum
 
+## v85.2 — İkinci DM
+
+- Admin panelinde **İkinci DM Olarak Aç** normal oyun ekranını ayrı bir sekmede açar.
+- Yönetim oturumu tek odayla sınırlıdır, iki saat sürer ve asıl DM’nin hesabını kullanmaz. Oda silme ve denetim kaydı temizleme bu oturumda kapalıdır.
+- Oyun ekranına giriş bildirimi gönderilmez. Yönetim işlemleri ayrı kayıtta kalır ve ses katılımı Site Yönetimi olarak görünür.
+
 ## v85.1 — Oda Kontrolü
 
 - Admin paneli oda koduyla açmayı, tıklayarak açmayı ve aktif oyuncusu olan odaları filtrelemeyi destekler.

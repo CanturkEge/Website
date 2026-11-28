@@ -258,8 +258,8 @@ showLobby=async function(){
   return v31LobbyBase();
 };
 
-$('#homeLink').onclick=async e=>{e.preventDefault();await showLobby()};
-$('#logoutBtn').onclick=async()=>{if(!(await flushSave()))return alert('Kayıt tamamlanamadığı için çıkış durduruldu. Bağlantıyı kontrol edip tekrar dene.');localStorage.removeItem('kadim-auth');location.reload()};
+$('#homeLink').onclick=async e=>{e.preventDefault();if(typeof coDmMode!=='undefined'&&coDmMode){page='dashboard';render();return}await showLobby()};
+$('#logoutBtn').onclick=async()=>{if(!(await flushSave()))return alert('Kayıt tamamlanamadığı için çıkış durduruldu. Bağlantıyı kontrol edip tekrar dene.');if(typeof coDmMode!=='undefined'&&coDmMode)return closeCoDmSession();localStorage.removeItem('kadim-auth');location.reload()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();else if(current)syncFromServer(false)});
 window.addEventListener('pagehide',()=>{flushSave()});
 window.addEventListener('beforeunload',event=>{if(v31PendingSave||v31SaveActive||v31SaveFailed){event.preventDefault();event.returnValue=''}});

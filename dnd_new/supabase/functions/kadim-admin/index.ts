@@ -18,7 +18,7 @@ Deno.serve(async (request) => {
   try {
     const { action, username, password, campaignId, offset, search, deleted, userId, operation, reason, minutes, deletedAt, resolved, reportId, value, characterId, targetId, message } = await request.json();
     if (typeof username !== "string" || typeof password !== "string" || !username || !password ||
-        !["login", "list", "delete", "users", "user-logs", "user-action", "feedback-list", "feedback-set", "room"].includes(action)) {
+        !["login", "list", "delete", "users", "user-logs", "user-action", "feedback-list", "feedback-set", "room", "co-dm"].includes(action)) {
       return json({ error: "Eksik veya geçersiz admin isteği" }, 400);
     }
     if (action === "delete" && !campaignId) return json({ error: "Kampanya kimliği eksik" }, 400);
@@ -38,6 +38,11 @@ Deno.serve(async (request) => {
     switch (action) {
       case "login": rpc = "kadim_admin_valid"; break;
       case "list": rpc = "kadim_admin_room_list_v86"; break;
+      case "co-dm":
+        if (!uuid(campaignId)) return json({ error: "Geçersiz oda kimliği." }, 400);
+        rpc = "kadim_admin_codm_open_v88";
+        body = { ...credentials, p_campaign: campaignId };
+        break;
       case "room":
         if (!uuid(campaignId) || !["inspect","session","hp","message","voice"].includes(operation) ||
             (targetId != null && !uuid(targetId))) return json({ error: "Geçersiz oda işlemi." }, 400);

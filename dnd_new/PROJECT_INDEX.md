@@ -1,6 +1,6 @@
 # Kadim Masa Defteri — Proje İndeksi
 
-Güncel sürüm: **v85.1 / uygulama v3.12.1 / Build 85.1**
+Güncel sürüm: **v85.2 / uygulama v3.12.2 / Build 85.2**
 Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sırası `config.js` içinden yönetilir.
 
 ## Hızlı kullanım

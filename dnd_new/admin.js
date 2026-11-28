@@ -57,7 +57,7 @@ function renderAdminPanel(){
   <p id="adminActionResult" role="status"></p><div class="admin-actions"><button type="button" id="adminActionCancel" class="ghost">Vazgeç</button><button id="adminActionSubmit" class="primary">Onayla</button></div>
  </form></dialog>
  <dialog id="adminRoom"><div class="admin-room-head"><div><small>SİTE YÖNETİMİ</small><h2 id="adminRoomTitle">Oda Kontrolü</h2></div><button type="button" class="ghost" id="adminRoomClose">Kapat</button></div>
- <p id="adminRoomStatus" role="status"></p><div id="adminRoomContent"></div>
+ <p id="adminRoomStatus" role="status"></p><button type="button" id="adminCoDmOpen" class="primary" hidden>İkinci DM Olarak Aç</button><div id="adminRoomContent"></div>
  <div class="admin-room-box" id="adminRoomVoice" hidden><h3>Ses odası</h3><p>Katılımcılar seni “Site Yönetimi” olarak görür. Mikrofon başlangıçta kapalıdır.</p>
  <div class="admin-actions"><button type="button" id="adminVoiceConnect" class="primary">Sese Katıl</button><button type="button" class="ghost" id="adminVoiceMic" disabled>Mikrofonu Aç</button><button type="button" class="ghost" id="adminVoicePlayback" disabled>Sesi Aç</button><button type="button" class="ghost" id="adminVoiceLeave" disabled>Ayrıl</button></div>
  <p id="adminVoiceStatus" role="status"></p><div id="adminVoiceAudio"></div></div></dialog></main>`);
@@ -70,6 +70,7 @@ function renderAdminPanel(){
 
 function bindAdminRooms(){
  const dialog=$('#adminRoom'),content=$('#adminRoomContent'),status=$('#adminRoomStatus'),finder=$('#adminRoomFinderStatus');
+ const coDmOpen=$('#adminCoDmOpen');
  let roomId='',request=0,busy=false,voice=null,voicePending=false;
  const voiceStatus=$('#adminVoiceStatus'),join=$('#adminVoiceConnect'),leave=$('#adminVoiceLeave');
  const mic=$('#adminVoiceMic'),play=$('#adminVoicePlayback'),audio=$('#adminVoiceAudio');
@@ -87,7 +88,7 @@ function bindAdminRooms(){
   const ticket=++request;
   if(roomId!==id){leaveVoice();roomId=id}
   if(!dialog.open)dialog.showModal();
-  status.textContent='Oda açılıyor…';content.replaceChildren();$('#adminRoomVoice').hidden=true;
+  status.textContent='Oda açılıyor…';content.replaceChildren();$('#adminRoomVoice').hidden=true;coDmOpen.hidden=true;
   try{
    const room=await adminRequest('room',{campaignId:id,operation:'inspect'});
    if(ticket!==request||!dialog.open)return;
@@ -103,7 +104,7 @@ function bindAdminRooms(){
     ${c.id&&/^\d{1,8}$/.test(String(c.maxHp))?`<label>Can puanı<input class="input" type="number" name="value" min="0" max="${esc(c.maxHp)}" value="${esc(c.hp??'')}" required></label><button class="ghost">Kaydet</button>`:''}</form>`).join('')||'<p>Karakter yok.</p>'}
     </section><section class="admin-room-box"><h3>Yönetim Kayıtları</h3>
     ${room.history.map(row=>`<p>${esc(adminIstanbulDate(row.created_at))} · ${esc(row.actor)} · ${esc(row.detail)}</p>`).join('')}</section>`;
-   $('#adminRoomVoice').hidden=false;status.textContent=notice;
+   $('#adminRoomVoice').hidden=false;coDmOpen.hidden=false;status.textContent=notice;
   }catch(error){if(ticket===request) status.textContent=error.message}
  }
  $('#adminRoomFinder').onsubmit=e=>{
@@ -118,6 +119,23 @@ function bindAdminRooms(){
  $('#adminCampaigns').onclick=e=>{const target=e.target.closest('[data-staff-room]');if(target)open(target.dataset.staffRoom)};
  $('#adminRoomClose').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{request++;roomId='';leaveVoice()});
+ coDmOpen.onclick=async()=>{
+  const id=roomId;if(!id||coDmOpen.disabled)return;
+  const tab=window.open('about:blank','_blank');
+  if(!tab){status.textContent='Yeni sekme engellendi. Bu site için açılır pencereye izin ver.';return}
+  coDmOpen.disabled=true;status.textContent='İkinci DM oturumu hazırlanıyor…';
+  tab.document.body.textContent='Site Yönetimi · İkinci DM oturumu hazırlanıyor…';
+  try{
+   const data=await adminRequest('co-dm',{campaignId:id});
+   if(!data?.id||!data.sessionToken||data.campaignId!==id)throw Error('İkinci DM oturumu açılamadı.');
+   if(tab.closed)throw Error('Oyun sekmesi kapandı. Tekrar açmayı dene.');
+   tab.sessionStorage.setItem('kadim-codm-auth',JSON.stringify(data));
+   tab.opener=null;
+   tab.location.replace(new URL('index.html?staff=co-dm',location.href).href);
+   status.textContent='İkinci DM oturumu yeni sekmede açıldı.';
+  }catch(error){tab.close();status.textContent=error.message}
+  finally{coDmOpen.disabled=false}
+ };
  content.addEventListener('submit',async e=>{
   e.preventDefault();const form=e.target,operation=form.dataset.roomOp,id=roomId;
   if(!operation||!id||busy)return;

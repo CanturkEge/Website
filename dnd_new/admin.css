@@ -33,3 +33,6 @@ body.admin-mode #appShell[hidden],body.admin-mode #landing[hidden]{display:none!
 .admin-hp-row small{display:block}
 .admin-hp-row input{width:100px}
 @media(max-width:650px){.admin-room-grid{grid-template-columns:1fr;gap:0}}
+.co-dm-mode #newCampaign,.co-dm-mode #deleteCampaign,.co-dm-mode #landing .authbox>:not(#authMsg){display:none!important}
+.co-dm-mode #roleLabel{color:#f0b96b}
+#adminCoDmOpen{margin-bottom:8px}

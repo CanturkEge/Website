@@ -30,9 +30,13 @@ test.before(async()=>{
  const admin=read('admin-update.sql');
  const adminTable=admin.slice(admin.indexOf('create table'),admin.indexOf('alter table'));
  const adminFn=admin.slice(admin.indexOf('create or replace function public.kadim_admin_valid'),admin.indexOf('create or replace function public.campaign_delete_dm'));
+ const campaignDelete=admin.slice(admin.indexOf('create or replace function public.campaign_delete_dm'),admin.indexOf('create or replace function public.kadim_admin_campaign_list'));
  const campaignList=admin.slice(admin.indexOf('create or replace function public.kadim_admin_campaign_list'),admin.indexOf('create or replace function public.kadim_admin_campaign_delete'));
  const session=read('v66-update.sql').match(/create or replace function public\.v66_session_user[\s\S]+?\$\$;/)[0];
- await db.exec(adminTable+adminFn+campaignList+session+
+ const originalSave=read('v31-update.sql');
+ const merge=originalSave.match(/create or replace function public\.jsonb_merge_v31[\s\S]+?\$\$;/)[0];
+ const save=originalSave.match(/create or replace function public\.campaign_save_v31[\s\S]+?\$\$;/)[0];
+ await db.exec(adminTable+adminFn+campaignList+campaignDelete+session+merge+save+
   'grant select on public.accounts,public.campaign_members to service_role;');
  await query("insert into kadim_admin_settings(singleton,username,password_hash) values(true,'admin',extensions.crypt($1,extensions.gen_salt('bf',4)))",[adminPassword]);
  [player]=await query("select * from account_register_v54('adventurer',$1,'Mira')",[playerPassword]);
@@ -173,4 +177,62 @@ test('room access keeps the roster and private records intact; only members coun
  assert.deepEqual((await inspect()).history.slice(1,5).map(row=>row.action),['voice','message','session','hp']);
  await db.exec("update kadim_moderation_v85.room_presence set last_seen=now()-interval '91 seconds'");
  assert.equal((await list()).online_count,0);
+});
+
+test('second DM uses an independent short session and shares conflict-safe saves without a joining notice',async()=>{
+ // Use the real account and original campaign owner from setup. Earlier
+ // moderation tests archived that account; restore the fixture directly.
+ await query('delete from kadim_moderation_v85.restrictions where user_id=$1',[player.user_id]);
+ const [owner]=await login();
+ const otherCampaign=(await query("insert into public.campaigns(code,name,state) values('OTHER1','Başka masa','{}') returning id"))[0].id;
+ await db.exec('create table public.campaign_audit_log_v69(campaign_id uuid not null)');
+ await db.exec(read('supabase/migrations/20261128112603_admin_co_dm_v88.sql'));
+ const open=(id=campaign,password=adminPassword)=>as('service_role',()=>value('select kadim_admin_codm_open_v88($1,$2,$3) value',['admin',password,id]));
+ const metadata=async()=>query('select id,code,name,state,updated_at from campaigns where id=$1',[campaign]);
+ const before=await metadata(),notices=await query('select id,title from campaign_notifications order by id');
+ await assert.rejects(as('anon',()=>value('select kadim_admin_codm_open_v88($1,$2,$3) value',['admin',adminPassword,campaign])),/permission denied/);
+ await assert.rejects(open(campaign,'wrong'),{code:'PT401'});
+ const staff=await open();
+ assert.equal(staff.name,'Site Yönetimi');
+ assert.notEqual(staff.id,owner.user_id);
+ assert.equal(staff.campaignId,campaign);
+ assert.deepEqual(await metadata(),before);
+ assert.deepEqual(await query('select id,title from campaign_notifications order by id'),notices);
+ assert.equal((await value('select count(*) value from kadim_moderation_v85.room_staff_log where action=$1',['co_dm_start'])).toString(),'1');
+ const setHeader=t=>query("select set_config('request.headers',$1,false)",[JSON.stringify({'x-kadim-session':t})]);
+ await as('anon',async()=>{
+  await setHeader(staff.sessionToken);
+  const [room]=await query('select * from campaign_load_v2($1,$2)',[staff.id,campaign]);
+  assert.equal(room.role,'dm');
+  assert.equal(room.members.some(m=>m.userId===staff.id),false);
+  assert.equal(room.members.some(m=>m.userId===owner.user_id&&m.role==='dm'),true);
+  assert.deepEqual((await query('select * from campaign_list_v2($1)',[staff.id])).map(x=>x.id),[campaign]);
+  assert.deepEqual(await query('select * from campaign_load_v2($1,$2)',[staff.id,otherCampaign]),[]);
+  assert.equal(await value('select campaign_presence_ping_v86($1,$2) value',[staff.sessionToken,otherCampaign]),false);
+  await assert.rejects(query('select campaign_create_v2($1,$2)',[staff.id,'Escape scope']),{code:'PT403'});
+  await assert.rejects(query('select campaign_join_v2($1,$2)',[staff.id,'OTHER1']),{code:'PT403'});
+  await assert.rejects(query('select campaign_delete_dm($1,$2)',[staff.id,campaign]),{code:'PT403'});
+  await assert.rejects(query('select dm_audit_clear_v69($1,$2)',[staff.sessionToken,campaign]),{code:'PT403'});
+  await assert.rejects(query("select campaign_save_v2($1,$2,'{}'::jsonb)",[staff.id,campaign]),{code:'PT403'});
+  // Two DMs start from the same state, then save edits to different keys.
+  const base=room.state;
+  await setHeader(owner.session_token);
+  await value('select campaign_save_v31($1,$2,$3,$4) value',[owner.user_id,campaign,JSON.stringify(base),JSON.stringify({...base,notes:'Asıl DM notu'})]);
+  await setHeader(staff.sessionToken);
+  const merged=await value('select campaign_save_v31($1,$2,$3,$4) value',[staff.id,campaign,JSON.stringify(base),JSON.stringify({...base,session:9})]);
+  assert.equal(merged.notes,'Asıl DM notu');
+  assert.equal(merged.session,9);
+  assert.deepEqual(merged.characters,base.characters);
+ });
+ assert.equal((await value('select count(*) value from kadim_moderation_v85.room_staff_log where action=$1',['co_dm_save'])).toString(),'1');
+ const again=await open();
+ assert.equal(again.id,staff.id);
+ assert.notEqual(again.sessionToken,staff.sessionToken);
+ assert.equal((await status(staff.sessionToken)).active,false);
+ await as('anon',()=>query('select account_session_logout_v54($1)',[again.sessionToken]));
+ assert.equal((await status(again.sessionToken)).active,false);
+ assert.equal((await status(owner.session_token)).active,true);
+ const rows=await as('service_role',()=>query('select * from kadim_admin_campaign_list($1,$2)',['admin',adminPassword]));
+ assert.equal(rows.filter(x=>x.id===campaign).length,1);
+ assert.equal(rows.find(x=>x.id===campaign).dm_name,owner.display_name);
 });

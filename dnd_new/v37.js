@@ -4,6 +4,13 @@ let v37PatchOrder='desc';
 
 const V37_PATCH_NOTES=[
   {
+    version:'3.12.2',build:'Build 85.2',title:'İkinci DM Oturumu',tag:'YÖNETİM',tone:'current',
+    summary:'Yönetim panelinden açılan ikinci DM oturumu normal oyun ekranını ve kampanya araçlarını kullanır.',
+    added:['Tek odaya bağlı ve iki saatlik Site Yönetimi oturumu.'],
+    fixed:[],
+    changed:['Asıl DM yerinde kalır; ikinci DM’nin açılışı oyun bildirimlerine yazılmaz.']
+  },
+  {
     version:'3.12.1',build:'Build 85.1',title:'Yönetici Oda Kontrolü',tag:'YÖNETİM',tone:'current',
     summary:'Admin paneli aktif odaları gösterir; oda koduyla veya listeden oda kontrolü açılabilir.',
     added:['Yönetim bildirimi, temel oda ve karakter kontrolleri ve görünür Site Yönetimi ses katılımı.'],

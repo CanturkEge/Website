@@ -6,7 +6,7 @@ Profesyonel baseline: `0ed6a2a` (`chore(website): establish professional baselin
 
 ## Aktif durum
 
-- Bu kaynak: **3.12.1 / v85.1 / Build 85.1**; yönetici oda kontrolü ve aktiflik.
+- Bu kaynak: **3.12.2 / v85.2 / Build 85.2**; admin panelinden ikinci DM oturumu.
 - Giriş noktası: `index.html`
 - İlk yüklenen çekirdek: `config.js`, ardından `ui-state-manager.js`, `app.js`, `expansion.js`, `progression.js`, `admin.js`, `session.js`
 - Ek sürüm modülleri `config.js` içindeki sıralı listeden, `window.load` sonrasında yüklenir.
@@ -19,6 +19,7 @@ Profesyonel baseline: `0ed6a2a` (`chore(website): establish professional baselin
 - Hesap moderasyonu ayrı ve kapalı şemada tutulur. Silme erişimi kapatır, verileri korur; yönetici 30 gün içinde geri alabilir. Oyuncunun kendi silme işlemi de denetim kaydı oluşturur.
 - Hata ve öneri bildirimleri giriş yapmış oyunculardan toplanır ve yalnız yönetici panelinden okunup kapatılabilir.
 - Yönetici oda kontrolü üye veya DM eklemez. Üye/karakter özeti, oturum numarası, can puanı, yönetim bildirimi ve görünür ses bağlantısı ayrı yetki ve günlük kullanır.
+- İkinci DM, yalnız seçilen masada ayrı Site Yönetimi kimliğiyle açılan iki saatlik oturumdur. Asıl DM ve oyuncu listesi değişmez; normal kayıt hattı korunur. Açılış oyun bildirimlerine yazılmaz.
 - Build 85 istemcisi eski oyun RPC'lerine oturum anahtarı gönderir. İlgili SQL uygulandıktan sonra eski açık sayfaların yenilenmesi gerekir.
 - Karakter silme: DM doğrulamalı atomik `character_delete_dm_v56` RPC'si
 - Ses moderasyonu: DM tarafından LiveKit `canPublish` / `canSubscribe` izin yönetimi

@@ -14,8 +14,15 @@ const BASE_CLASSES=[{name:'Barbarian',subs:['Berserker','Wild Heart','World Tree
 const ITEMS=['Healing Potion','Greater Healing Potion','Antitoxin','Rope 50 ft','Torch','Rations','Thieves’ Tools','Holy Water','Alchemist’s Fire','Climber’s Kit','Healer’s Kit','Longsword','Shortbow','Shield','Studded Leather','Chain Mail','Bag of Holding','Pearl of Power','Cloak of Protection','Sending Stones'];
 const MONSTERS=[['Goblin',7,15,2,'Nimble Escape'],['Kobold',5,12,1,'Pack Tactics'],['Skeleton',13,13,2,'Undead'],['Zombie',22,8,2,'Undead Fortitude'],['Wolf',11,13,1,'Pack Tactics'],['Bandit',11,12,2,'Scimitar'],['Cultist',9,12,2,'Dark Devotion'],['Guard',11,16,2,'Spear'],['Orc',15,13,3,'Aggressive'],['Hobgoblin',11,18,3,'Martial Advantage'],['Bugbear',27,16,3,'Brute'],['Ghoul',22,12,2,'Paralyzing Claws'],['Giant Spider',26,14,3,'Web'],['Dire Wolf',37,14,3,'Pack Tactics'],['Ogre',59,11,4,'Greatclub'],['Mimic',58,12,3,'Adhesive'],['Wight',45,14,3,'Life Drain'],['Basilisk',52,15,2,'Petrifying Gaze'],['Troll',84,15,4,'Regeneration'],['Werewolf',58,11,3,'Immunity'],['Young Green Dragon',136,18,4,'Poison Breath'],['Young Red Dragon',178,18,4,'Fire Breath'],['Vampire Spawn',82,15,4,'Regeneration'],['Mind Flayer',71,15,4,'Mind Blast'],['Beholder',180,18,5,'Eye Rays'],['Stone Golem',178,17,4,'Immutable Form'],['Lich',135,17,5,'Spellcasting'],['Adult Black Dragon',195,19,5,'Acid Breath'],['Purple Worm',247,18,5,'Swallow'],['Tarrasque',676,25,6,'Legendary Resistance']].map((x,i)=>({id:'m'+i,name:x[0],hp:x[1],maxHp:x[1],ac:x[2],speed:x[3]*10,note:x[4]}));
 const blank=()=>({session:1,notes:'',quests:[],characters:[],npcs:[],encounter:[],encounterTemplates:[],customMonsters:[],guildInventory:[],market:ITEMS.slice(0,8).map((name,i)=>({id:uid(),name,price:[50,150,50,1,1,5,25,25][i]+' gp',stock:3})),customEffects:[],customSpecies:[],customClasses:[],log:[]});
+const coDmMode=new URLSearchParams(location.search).get('staff')==='co-dm';
+const coDmStorageKey='kadim-codm-auth';
+if(coDmMode)document.body.classList.add('co-dm-mode');
 function readSavedAuth(){
- try{const saved=JSON.parse(localStorage.getItem('kadim-auth')||'null');return saved?.id?saved:null}
+ try{
+  const saved=JSON.parse((coDmMode?sessionStorage.getItem(coDmStorageKey):localStorage.getItem('kadim-auth'))||'null');
+  if(coDmMode&&(!saved?.campaignId||!saved?.sessionToken))return null;
+  return saved?.id?saved:null
+ }
  catch{return null}
 }
 let auth=readSavedAuth(),campaigns=[],current=null,state=blank(),members=[],page='dashboard',guide='',guidePromise=null,registerMode=false,saveTimer,realtimeChannel=null,realtimeCampaignId=null,syncLoading=false,pactMessages=[],pactsLoadedFor=null,pactsLoading=false,pactError='';
@@ -53,7 +60,7 @@ function showLobby(){stopRealtime();window.voiceDisconnect?.(false);document.bod
 const dmNav=[['dashboard','⌂','Masa'],['party','♙','Karakterler'],['guilddm','♜','Lonca'],['world','✥','Dünya Kurucusu'],['encounter','⚔','Savaş'],['npcs','♜','NPC Defteri'],['bestiary','☠','Yaratıklar'],['market','◇','Market'],['pacts','♱','Şeytanla Anlaşma'],['guide','⌕','Rehber'],['dice','⬡','Zarlar']];
 const playerNav=[['dashboard','⌂','Karakterim'],['partyview','♙','Parti'],['inventory','▣','Envanter'],['guild','♜','Lonca'],['skills','✦','Yetenekler'],['market','◇','Market'],['pacts','♱','Şeytanla Anlaşma'],['guide','⌕','Rehber'],['dice','⬡','Zarlar']];
 function myChar(){return state.characters.find(c=>c.userId===auth.id)}
-function render(){if(!current)return showLobby();let update=()=>{let nav=current.role==='dm'?dmNav:playerNav,found=nav.find(n=>n[0]===page)||nav[0];page=found[0];document.body.dataset.uiScope=`${current.id}:${page}`;$('#campaignSelect').innerHTML=campaigns.map(c=>`<option value="${c.id}" ${c.id===current.id?'selected':''}>${esc(c.name)} • ${c.role==='dm'?'DM':'Oyuncu'}</option>`).join('');$('#roomBadge').textContent=`ODA ${current.code} • ${current.role.toUpperCase()}`;$('#roleLabel').textContent=current.role==='dm'?'DUNGEON MASTER':'MACERACI';$('#newCampaign').style.display='';$('#deleteCampaign').hidden=current.role!=='dm';$('#nav').innerHTML=nav.map(n=>`<button data-page="${n[0]}" class="${page===n[0]?'active':''} ${n[0]==='pacts'?'pact-nav':''}">${n[1]}　${n[2]}</button>`).join('');$('#pageTitle').textContent=found[2];$('#view').innerHTML=(current.role==='dm'?dmPages:playerPages)[page]();bind()};if(window.kadimUiState)return window.kadimUiState.safeRender(update);return update()}
+function render(){if(!current)return showLobby();let update=()=>{let nav=current.role==='dm'?dmNav:playerNav,found=nav.find(n=>n[0]===page)||nav[0];page=found[0];document.body.dataset.uiScope=`${current.id}:${page}`;$('#campaignSelect').innerHTML=campaigns.map(c=>`<option value="${c.id}" ${c.id===current.id?'selected':''}>${esc(c.name)} • ${c.role==='dm'?'DM':'Oyuncu'}</option>`).join('');$('#roomBadge').textContent=`ODA ${current.code} • ${current.role.toUpperCase()}`;$('#roleLabel').textContent=coDmMode?'SİTE YÖNETİMİ · 2. DM':current.role==='dm'?'DUNGEON MASTER':'MACERACI';$('#newCampaign').style.display='';$('#deleteCampaign').hidden=coDmMode||current.role!=='dm';$('#nav').innerHTML=nav.map(n=>`<button data-page="${n[0]}" class="${page===n[0]?'active':''} ${n[0]==='pacts'?'pact-nav':''}">${n[1]}　${n[2]}</button>`).join('');$('#pageTitle').textContent=found[2];$('#view').innerHTML=(current.role==='dm'?dmPages:playerPages)[page]();bind()};if(window.kadimUiState)return window.kadimUiState.safeRender(update);return update()}
 function hpbar(c){let pct=Math.max(0,Math.min(100,(c.hp/c.maxHp)*100));return `<div class="hpbar"><i style="width:${pct}%"></i></div><b>${c.hp}/${c.maxHp} HP</b>${c.tempHp?` <span class="pill">+${c.tempHp} geçici</span>`:''}`}
 function dashboardDM(){return `<div class="grid">${card('Oturum',`<div class="stat">#${state.session}</div><button class="ghost" data-session="-1">−</button> <button class="ghost" data-session="1">+</button>`)}${card('Maceracılar',`<div class="stat">${state.characters.length}</div><p>${members.filter(x=>x.role==='player').length} hesap masada</p>`)}${card('Aktif savaş',`<div class="stat">${state.encounter.length}</div><button class="ghost" data-page="encounter">Savaşı aç</button>`)}${card('DM Notları',`<textarea id="notes">${esc(state.notes)}</textarea>`,8)}${card('Görevler',`<div class="stack">${state.quests.map((q,i)=>`<div class="row between"><span>${esc(q)}</span><button data-delquest="${i}" class="danger">×</button></div>`).join('')}<div class="row"><input id="quest" class="input"><button id="addQuest" class="primary">Ekle</button></div></div>`,4)}</div>`}
 function party(){let pending=members.filter(m=>m.role==='player'&&!state.characters.some(c=>c.userId===m.userId));return `<div class="card"><div class="toolbar"><button id="addCharacter" class="primary">+ Karakter oluştur</button><button id="addGuildItem" class="ghost">+ Lonca eşyası</button>${pending.map(m=>`<button class="ghost" data-makefor="${m.userId}">${esc(m.name)} için oluştur</button>`).join('')}</div><div class="chargrid">${state.characters.map(c=>`<article class="sheet" data-entity-id="${esc(c.id)}"><div class="between row"><h3>${esc(c.name)}</h3><button class="danger" data-delchar="${c.id}">×</button></div><p>${esc(c.species)}${c.subspecies?" / "+esc(c.subspecies):""} • ${esc(c.className)}${c.subclass?" / "+esc(c.subclass):""} ${c.level} • AC ${c.ac}</p>${hpbar(c)}<div class="toolbar"><button class="ghost" data-damage="${c.id}">Hasar/İyileştir</button><button class="ghost" data-item="${c.id}">Eşya</button><button class="ghost" data-effect="${c.id}">Efekt</button><button class="ghost" data-skill="${c.id}">Yetenek</button><button class="ghost" data-editchar="${c.id}">Düzenle</button></div><p>${c.effects.map(x=>`<span class="effect">${esc(x)} <button data-rmeffect="${c.id}|${esc(x)}">×</button></span>`).join('')||'<small>Efekt yok</small>'}</p><details><summary>Envanter (${c.inventory.length})</summary>${c.inventory.map((x,i)=>`<div class="row between" data-item-id="${esc(x.id||i)}"><span>${esc(x.name)} ×${x.qty}</span><button class="danger" data-delitem="${c.id}|${i}">×</button></div>`).join('')}</details></article>`).join('')||'<div class="empty">Henüz karakter yok.</div>'}</div></div>`}
@@ -148,13 +155,25 @@ function endAccountSession(message){
  window.voiceDisconnect?.(false);
  stopRealtime();clearTimeout(saveTimer);
  auth=null;current=null;
- localStorage.removeItem('kadim-auth');
+ if(coDmMode)sessionStorage.removeItem(coDmStorageKey);
+ else localStorage.removeItem('kadim-auth');
  document.body.classList.remove('menu');
  document.body.classList.add('landing-mode');
  $('#modal')?.close();
  $('#authMsg').textContent=message;
  sessionStorage.setItem('kadim-account-notice',message);
  location.reload();
+}
+async function closeCoDmSession(){
+ const session=auth;
+ window.voiceDisconnect?.(false);stopRealtime();
+ auth=null;current=null;
+ sessionStorage.removeItem(coDmStorageKey);
+ if(session?.sessionToken){
+  try{await db.rpc('account_session_logout_v54',{p_session_token:session.sessionToken})}catch{}
+ }
+ window.close();
+ location.replace('index.html?staff=co-dm');
 }
 let accountStatusPending=false;
 async function checkAccountSession(startup=false){
@@ -166,7 +185,7 @@ async function checkAccountSession(startup=false){
   if(auth!==session)return;
   if(data?.active===false)return endAccountSession(data.message);
   if(startup){
-   if(data?.active===true||error?.code==='PGRST202')await refreshCampaigns();
+   if(data?.active===true||error?.code==='PGRST202')await refreshCampaigns(coDmMode?session.campaignId:undefined);
    else $('#authMsg').textContent='Oturum kontrol edilemedi. Tekrar giriş yapın.';
   }
  }catch{
@@ -175,12 +194,13 @@ async function checkAccountSession(startup=false){
 }
 const accountNotice=sessionStorage.getItem('kadim-account-notice');
 if(accountNotice){$('#authMsg').textContent=accountNotice;sessionStorage.removeItem('kadim-account-notice')}
+else if(coDmMode&&!auth)$('#authMsg').textContent='İkinci DM oturumu yok. Yönetim panelinden odayı yeniden aç.';
 $('#authMsg').setAttribute('role','status');
 loadGuideText().catch(()=>{});if(auth)checkAccountSession(true);
 setInterval(checkAccountSession,20000);
 let presencePending=false;
 async function pingCampaignPresence(){
- if(presencePending||document.hidden||!current||!auth?.sessionToken||!db)return;
+ if(coDmMode||presencePending||document.hidden||!current||!auth?.sessionToken||!db)return;
  presencePending=true;
  try{await db.rpc('campaign_presence_ping_v86',{p_session_token:auth.sessionToken,p_campaign:current.id})}catch{}
  finally{presencePending=false}
