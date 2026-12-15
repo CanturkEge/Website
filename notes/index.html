@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://gsejmqbbroudxptgpsea.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Not Odası · Ege Cantürk</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap topinner"><a href="../">← egecanturk.dev</a><span class="wordmark">◈ NOT ODASI</span><button id="logout" hidden>Çıkış</button></div></header>
+<main class="wrap">
+<div id="flash" role="status" aria-live="polite"></div>
+<section id="gate" class="gate card">
+<span class="eyebrow">MARMARA · BİLGİSAYAR MÜHENDİSLİĞİ</span><h1>Not Odası<span>.</span></h1><p>Beş ders, tek arşiv. Kaldığın yerden devam et.</p>
+<p id="gate-status">Oturum kontrol ediliyor…</p>
+<form id="auth" hidden><label>Kullanıcı adı <input name="handle" autocomplete="username" autocapitalize="none" spellcheck="false" required pattern="[a-z0-9][a-z0-9-]{2,23}" maxlength="24" placeholder="örn. ege-01"></label><label>Şifre <input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="72" required></label><div class="row"><button class="primary" name="intent" value="signin">Giriş yap</button><button name="intent" value="signup">Hesap aç</button></div></form>
+
+
+<button id="refresh" hidden>Onay durumunu yenile</button>
+<details id="claim-box" hidden><summary>Arşiv sahibi kurulumu</summary><form id="claim"><label>Yönetici şifren<input name="password" type="password" minlength="12" maxlength="72" required autocomplete="new-password"></label><label>Tek kullanımlık kurulum kodu <input name="code" type="password" minlength="48" maxlength="48" required autocomplete="off"></label><button>Yönetici hesabını etkinleştir</button></form></details>
+</section>
+<section id="workspace" hidden>
+<div class="hero"><div class="hero-copy"><span class="eyebrow">KAMPÜS · DERS ARŞİVİ</span><h1>Not Odası<span>.</span></h1><p>Notunu bul, zamanlayıcıyı aç, tek işe odaklan.</p></div><section class="card timer" aria-labelledby="timer-label"><h2 id="timer-label">Odak sayacı</h2><div class="row"><button type="button" data-min="25" aria-pressed="true">25 dk</button><button type="button" data-min="50" aria-pressed="false">50 dk</button><button type="button" data-min="5" aria-pressed="false">5 dk mola</button></div><output id="clock" aria-label="Kalan süre">25:00</output><div class="row"><button class="primary" id="start">Başlat</button><button id="restart">Sıfırla</button></div></section></div>
+<details id="admin" class="card" hidden><summary>Yönetim paneli</summary><div class="admin-grid"><section><h2>Üye onayları</h2><p class="small">Onayı geri alırsan yeni PDF istekleri engellenir.</p><div id="requests"></div></section><section><h2 id="editor-title">PDF ekle</h2>
+<form id="editor"><input name="id" type="hidden"><label>Başlık<input name="title" maxlength="200" required></label><label>Ders<input name="course" list="course-list" maxlength="100" required><datalist id="course-list"></datalist></label><label>Kategori / açıklama<input name="description" maxlength="600"></label><label>Aranacak terimler veya PDF metni<textarea name="search_body" rows="3" maxlength="120000"></textarea></label><label>PDF (en fazla 20 MB)<input name="file" type="file" accept="application/pdf,.pdf"></label><div class="row"><button class="primary">Kaydet</button><button type="button" id="cancel-edit" hidden>Vazgeç</button></div></form>
+<details><summary>Toplu PDF ekle</summary><form id="bulk"><label>Ders<input name="course" list="course-list" maxlength="100" required></label><label>PDF dosyaları<input name="files" type="file" accept="application/pdf,.pdf" multiple required></label><button>Toplu yükle</button></form></details>
+</section></div></details>
+<div class="library"><section aria-labelledby="library-title"><h2 id="library-title">Ders kütüphanesi</h2><div class="row filters"><label>Arama<input id="search" type="search" placeholder="Örn. semaphore, SQL, FSM…" maxlength="100"></label><label>Ders<select id="course"><option value="">Tüm dersler</option></select></label></div><p class="small" id="result-meta"></p><div class="docs" id="docs"></div><div class="row" id="pager" hidden><button id="prev">Önceki</button><span id="page-number"></span><button id="next">Sonraki</button></div></section>
+<aside class="card scratch"><h2>Çalışma köşesi</h2><label>Hızlı not<textarea id="scratch" rows="6" maxlength="10000" placeholder="Bu oturumda neyi bitireceksin?"></textarea></label><p class="small">Hızlı notlar ve sayaç bu tarayıcıda saklanır.</p><details><summary>Şifre değiştir</summary><form id="password-change"><label>Yeni şifre<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label><button>Kaydet</button></form></details></aside></div>
+</section>
+</main><footer class="wrap">Küçük adımlar, büyük konular. ☕</footer>
+</body></html>
