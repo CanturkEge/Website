@@ -1,10 +1,12 @@
 import { createClient } from "./vendor/supabase.js";
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
 import { fetchWithDeadline, withDeadline } from "./network.js";
+import { retireStudySession } from "../shared-account/session-reset.js";
+try { retireStudySession("rift", window.localStorage); } catch {}
 export const cloud = createClient(SUPABASE_URL, SUPABASE_KEY, {
   global: { fetch: fetchWithDeadline },
   auth: {
-    storageKey: "study-rift-auth-v1",
+    storageKey: "study-rift-auth-v2",
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,

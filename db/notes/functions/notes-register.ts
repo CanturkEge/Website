@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
   let input;try{input=JSON.parse(await new Blob(parts).text());}catch{return respond({error:"Geçersiz istek."},400);}
   const {handle,password,code}=input??{};
   if(typeof handle!=="string"||!/^[a-z0-9][a-z0-9-]{2,23}$/.test(handle)||
-     typeof password!=="string"||password.length<12||new TextEncoder().encode(password).length>72||
+     typeof password!=="string"||password.length<8||new TextEncoder().encode(password).length>72||
      (handle==="ege-canturk"&&(typeof code!=="string"||!/^[a-f0-9]{48}$/.test(code))))
      return respond({error:"Kullanıcı adını, şifreyi veya kurulum kodunu kontrol et."},400);
   const url=Deno.env.get("SUPABASE_URL"), key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");

@@ -1,8 +1,10 @@
 import {createClient} from '../study-rift/vendor/supabase.js';
 import {URL as PROJECT_URL,KEY} from './config.js';
+import {retireStudySession} from '../shared-account/session-reset.js';
+try { retireStudySession('notes',window.localStorage); } catch {}
 
 const $=id=>document.getElementById(id);
-const db=createClient(PROJECT_URL,KEY,{auth:{storageKey:'ege-notes-auth',flowType:'pkce'}});
+const db=createClient(PROJECT_URL,KEY,{auth:{storageKey:'ege-notes-auth-v2',flowType:'pkce'}});
 const storage=db.storage.from('notes-private');
 const columns='id,title,course,description,file_path,updated_at';
 const fmt=new Intl.DateTimeFormat('tr-TR');
