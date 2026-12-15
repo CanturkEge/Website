@@ -1,6 +1,8 @@
 import { createClient } from "./vendor/supabase.js";
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+import { fetchWithDeadline, withDeadline } from "./network.js";
 export const cloud = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  global: { fetch: fetchWithDeadline },
   auth: {
     storageKey: "study-rift-auth-v1",
     persistSession: true,
@@ -93,8 +95,8 @@ export class SaveStore {
 export async function authRequest(action, fields = {}) {
   const {
     data: { session },
-  } = await cloud.auth.getSession();
-  const res = await fetch(SUPABASE_URL + "/functions/v1/study-rift-auth", {
+  } = await withDeadline(cloud.auth.getSession());
+  const res = await fetchWithDeadline(SUPABASE_URL + "/functions/v1/study-rift-auth", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -103,7 +105,8 @@ export async function authRequest(action, fields = {}) {
     },
     body: JSON.stringify({ action, ...fields }),
   });
-  const body = await res.json();
+  if (res.status >= 500) throw Error("Study Rift giriş sunucusu geçici olarak yanıt veremiyor. Biraz sonra tekrar dene.");
+  const body = await withDeadline(res.json());
   if (!res.ok || body.error) throw Error(body.error || "Bağlantı kurulamadı.");
   if (body.session) {
     const { error } = await cloud.auth.setSession(body.session);
@@ -115,9 +118,9 @@ export async function masteryRequest(action, fields = {}) {
   const {
     data: { session },
     error,
-  } = await cloud.auth.getSession();
+  } = await withDeadline(cloud.auth.getSession());
   if (error || !session) throw Error("Ustalık sınavı için giriş yap.");
-  const res = await fetch(SUPABASE_URL + "/functions/v1/study-rift-mastery", {
+  const res = await fetchWithDeadline(SUPABASE_URL + "/functions/v1/study-rift-mastery", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -139,9 +142,9 @@ export async function accountRequest(action, fields = {}) {
   const {
     data: { session },
     error,
-  } = await cloud.auth.getSession();
+  } = await withDeadline(cloud.auth.getSession());
   if (error || !session) throw Error("Önce giriş yap.");
-  const res = await fetch(SUPABASE_URL + "/functions/v1/study-rift-account", {
+  const res = await fetchWithDeadline(SUPABASE_URL + "/functions/v1/study-rift-account", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

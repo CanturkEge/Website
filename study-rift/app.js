@@ -36,6 +36,7 @@ import {
   masteryRequest,
   accountRequest,
 } from "./cloud.js";
+import { withDeadline } from "./network.js";
 const marketSlots = {
   all: ["🧺", "Tümü"],
   consumable: ["🧪", "İksirler"],
@@ -1322,6 +1323,7 @@ $("#modal").addEventListener("click", (e) => {
 });
 window.addEventListener("online", () => store.flush());
 window.addEventListener("beforeunload", () => {
+  if (busy || sessionExpired) return;
   try {
     localStorage.setItem(localKey(), JSON.stringify(state));
   } catch {}
@@ -1419,7 +1421,7 @@ function abilityPanel(r, a, q) {
 
 render();
 try {
-  const { data, error } = await cloud.auth.getSession();
+  const { data, error } = await withDeadline(cloud.auth.getSession());
   if (error) throw error;
   if (data.session) await loadUser(data.session.user);
   else {
