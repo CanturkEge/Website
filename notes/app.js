@@ -102,7 +102,11 @@ $('course').onchange=()=>{page=0;reportPromise(listDocs())};
 $('prev').onclick=()=>{page--;reportPromise(listDocs())};$('next').onclick=()=>{page++;reportPromise(listDocs())};
 async function openPdf(d){
  const win=window.open('about:blank','_blank');if(win){win.opener=null;win.document.body.textContent='PDF hazırlanıyor…';}
- try{const f=check(await storage.download(d.file_path));const href=URL.createObjectURL(new Blob([f],{type:'application/pdf'}));
+ try{const session=check(await db.auth.getSession()).session;
+  if(!session)throw Error('PDF için tekrar giriş yap.');
+  const res=await fetch(PROJECT_URL+'/functions/v1/notes-pdf?id='+encodeURIComponent(d.id),{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+session.access_token,apikey:KEY}});
+  if(!res.ok)throw Error('PDF açılamadı. Hesap erişimini kontrol et ve tekrar dene.');
+  const href=URL.createObjectURL(new Blob([await res.blob()],{type:'application/pdf'}));
   if(win)win.location.replace(href);else{const a=el('a','');a.href=href;a.download=d.title+'.pdf';a.click();}
   setTimeout(()=>URL.revokeObjectURL(href),120000);
  }catch(e){win?.close();throw e}
