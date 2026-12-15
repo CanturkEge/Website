@@ -35,8 +35,10 @@ import {
   authRequest,
   masteryRequest,
   accountRequest,
+  linkLegacyRift,
 } from "./cloud.js";
 import { withDeadline } from "./network.js";
+import { USE_SHARED_STUDY_ACCOUNT as shared } from "../shared-account/rollout.js";
 const marketSlots = {
   all: ["🧺", "Tümü"],
   consumable: ["🧪", "İksirler"],
@@ -1254,6 +1256,19 @@ document.addEventListener("submit", async (e) => {
       });
     return;
   }
+  if (e.target.id === "rift-link-form" && shared) {
+    e.preventDefault();
+    const f=e.target, submit=f.querySelector("[type=submit]"), msg=f.querySelector("[role=status]");
+    submit.disabled=true;
+    msg.textContent="Eski kayıt doğrulanıyor…";
+    try {
+      await linkLegacyRift(f.elements.username.value.trim(),f.elements.password.value);
+      f.elements.password.value="";
+      await loadUser(user);
+    } catch(err) { msg.textContent=err.message; }
+    finally { submit.disabled=false; }
+    return;
+  }
   if (["auth-form", "claim-form", "reset-form"].includes(e.target.id)) {
     e.preventDefault();
     const f = e.target,
@@ -1354,12 +1369,16 @@ function loadingScreen() {
   return `<div class="loading-screen"><div class="loading-sigil"><img src="./sigil.svg" alt=""></div><span class="eyebrow">STUDY RIFT</span><h2>Rift'e bağlanılıyor</h2><div class="loading-track"><span></span></div><p>Avcı kaydın ve keşiflerin hazırlanıyor…</p></div>`;
 }
 function authGate() {
+  if(shared) return '<div class="center-gate"><section class="panel auth-box"><span class="eyebrow">TEK ÇALIŞMA HESABI</span><h2>Zindan kapısı</h2><p>Not Odası ile aynı çalışma hesabını kullan. Notlara erişim için ayrıca yönetici onayı gerekir; oyun için gerekmez.</p><a class="btn primary wide" href="../notes/">Çalışma hesabına giriş yap</a></section></div>';
+
   const signup = authMode === "signup",
     recover = authMode === "recover",
     legacy = authMode === "legacy";
   return `<div class="auth-world"><div class="auth-world-art">${portalArt("auth")}</div><div class="auth-world-copy"><a class="brand"><img src="./sigil.svg" alt=""><span>STUDY RIFT<small>KNOWLEDGE IS POWER</small></span></a><span class="eyebrow">HER DERS BAŞKA BİR DÜNYA</span><h1>Bilgiyle uyan.<br><em>Kendi yolunu çiz.</em></h1><p>Bir sınıf seç. Zindanlara gir.<br>Öğrendiklerini kalıcı güce dönüştür.</p><div class="auth-world-meta"><span>3 sınıf · ${SKILLS.length} yetenek</span><span>${ITEMS.length} ganimet · 6 soru türü</span></div></div><section class="auth-box panel"><span class="eyebrow">AVCI KAYDI</span><h2>${signup ? "Bir avcı uyanıyor." : recover ? "Geçidi yeniden aç." : legacy ? "Eski hesabını taşı." : "Keşfine devam et."}</h2><p>${recover ? "Kurtarma e-postası eklediğin hesabın için sıfırlama bağlantısı iste." : signup ? "Kullanıcı adın ve şifren yeterli. E-posta doğrulaması yok." : "Kullanıcı adınla giriş yap. İlerlemen kaldığın yerde."}</p><form id="auth-form" data-mode="${authMode}">${legacy ? '<label>E-posta<input name="email" type="email" required autocomplete="email"></label>' : '<label>Kullanıcı adı<input name="username" required pattern="[A-Za-z0-9_]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="ege_avci"></label>'}${!recover ? `<label>Şifre<input name="password" type="password" minlength="8" maxlength="128" required autocomplete="${signup ? "new-password" : "current-password"}" placeholder="En az 8 karakter"></label>` : ""}${signup ? '<label>Kurtarma e-postası <small>isteğe bağlı</small><input name="email" type="email" autocomplete="email" placeholder="İstersen boş bırak"></label><p class="auth-privacy">Kurtarma adresi eklemezsen şifreni e-posta ile sıfırlayamazsın. Oynamak için adres veya doğrulama gerekmez.</p>' : ""}<div id="auth-error" role="status" class="form-message"></div><button type="submit" class="btn primary wide">${signup ? "Hesabını oluştur" : recover ? "Bağlantı gönder" : "Giriş yap"} ${icon("arrow")}</button></form><div class="auth-switch">${signup ? "Hesabın var mı?" : "İlk kez mi geliyorsun?"}${button(signup ? "Giriş yap" : "Hesap oluştur", "auth-mode", "text", `data-id="${signup ? "login" : "signup"}"`)}</div><div class="auth-links">${button("Şifremi unuttum", "auth-mode", "text", 'data-id="recover"')}${button(legacy ? "Kullanıcı adıyla giriş" : "Önceki e-posta hesabım var", "auth-mode", "text", `data-id="${legacy ? "login" : "legacy"}"`)}</div></section></div>`;
 }
 function claimScreen() {
+  if(shared) return '<div class="center-gate"><section class="panel auth-box"><span class="eyebrow">STUDY RIFT</span><h2>Karakteri bağla</h2><p>Daha önce oynadıysan yeni karakter açmadan önce eski hesabına giriş yap. Kayıt yalnızca hesabın doğrulanınca kopyalanır.</p><form id="rift-link-form"><label>Eski kullanıcı adı<input name="username" required autocomplete="username"></label><label>Eski şifre<input name="password" type="password" required autocomplete="current-password"></label><p role="status"></p><button class="btn primary wide" type="submit">Eski kaydı bağla</button></form><details><summary>İlk defa oynayacağım</summary><form id="claim-form"><label>Oyun adı<input name="username" pattern="[a-z0-9_]{3,24}" required maxlength="24"></label><p id="auth-error" role="status"></p><button class="btn secondary wide" type="submit">Yeni karakter oluştur</button></form></details></section></div>';
+
   return `<div class="center-gate"><section class="panel auth-box"><span class="eyebrow">ESKİ KAYDIN KORUNDU</span><h2>Kullanıcı adını seç.</h2><p>Mevcut karakterin ve eşyaların aynı hesapta kalacak. Bundan sonra bu adla giriş yapacaksın.</p><form id="claim-form"><label>Kullanıcı adı<input name="username" required pattern="[A-Za-z0-9_]{3,24}" minlength="3" maxlength="24" autocomplete="username"></label><div id="auth-error" class="form-message" role="status"></div><button type="submit" class="btn primary wide">Adı kaydet</button></form></section></div>`;
 }
 function resetScreen() {
