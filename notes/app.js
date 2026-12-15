@@ -21,7 +21,7 @@ function show(id,visible){$(id).hidden=!visible}
 function clearPrivate(){currentRows=[];$('docs').replaceChildren();$('requests').replaceChildren();$('result-meta').textContent='';for(const s of ['editor','bulk'])$(s).reset();$('course').replaceChildren(new Option('Tüm dersler',''));$('course-list').replaceChildren();$('search').value='';resetEdit();show('pager',false);show('admin',false);show('workspace',false)}
 async function gate(session){
  const mine=++generation; ++searchSeq; owner=false; clearTimeout(searchTimeout);clearPrivate();
- user=session?.user??null; show('gate',true);show('logout',Boolean(user));
+ user=session?.user??null; loadWorkTools(user?.id??null); show('gate',true);show('logout',Boolean(user));
  for(const id of ['auth','refresh','claim-box'])show(id,false);
  if(!user){$('gate-status').textContent='Bir kullanıcı adı seç. Arşiv yönetici onayından sonra açılır.';show('auth',true);show('claim-box',true);return}
  $('gate-status').textContent='Erişim kontrol ediliyor…';
@@ -165,9 +165,18 @@ async function deleteDoc(d){
  const out=check(await db.from('notes_docs').delete().eq('id',d.id).eq('file_path',d.file_path).select('file_path').single());await removeFile(out.file_path);await afterEdit();flash('Not kaldırıldı.');
 }
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-let timer={min:25,left:1500000,until:0};try{const data=JSON.parse(store.get('notes-timer-v1'));if([5,25,50].includes(data?.min)&&[data.left,data.until].every(Number.isFinite))timer=data}catch{}
+const defaultTimer=()=>({min:25,left:1500000,until:0});
+let timer=defaultTimer(),toolsUser=null;
+const scopedKey=name=>toolsUser?'notes-'+name+'-v2:'+toolsUser:null;
+function loadWorkTools(id){
+ if(toolsUser===id)return;
+ toolsUser=id;timer=defaultTimer();
+ $('scratch').value=id?(store.get(scopedKey('scratch'))||''):'';
+ if(id){try{const data=JSON.parse(store.get(scopedKey('timer')));if([5,25,50].includes(data?.min)&&[data.left,data.until].every(Number.isFinite))timer=data;}catch{}}
+ tick();
+}
 function remaining(){return Math.max(0,timer.until?timer.until-Date.now():timer.left)}
-const saveTimer=()=>store.set('notes-timer-v1',JSON.stringify(timer));
+const saveTimer=()=>{if(toolsUser)store.set(scopedKey('timer'),JSON.stringify(timer));};
 function tick(){const millis=remaining(),seconds=Math.ceil(millis/1000);if(!millis&&timer.until){timer={...timer,left:0,until:0};saveTimer();if(!$('workspace').hidden)flash(timer.min===5?'Mola bitti.':'Odak turu tamamlandı!');}
  $('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
  $('start').textContent=timer.until?'Duraklat':millis===0?'Yeniden başlat':'Başlat';
@@ -176,5 +185,5 @@ function tick(){const millis=remaining(),seconds=Math.ceil(millis/1000);if(!mill
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{const min=+b.dataset.min;timer={min,left:min*60000,until:0};saveTimer();tick();});
 $('start').onclick=()=>{timer=timer.until?{...timer,left:remaining(),until:0}:{...timer,until:Date.now()+(timer.left||timer.min*60000)};saveTimer();tick();};
 $('restart').onclick=()=>{timer={...timer,left:timer.min*60000,until:0};saveTimer();tick();};
-$('scratch').value=store.get('notes-scratch-v1')||'';$('scratch').oninput=()=>store.set('notes-scratch-v1',$('scratch').value);
+$('scratch').oninput=()=>{if(toolsUser)store.set(scopedKey('scratch'),$('scratch').value);};
 tick();setInterval(tick,500);
