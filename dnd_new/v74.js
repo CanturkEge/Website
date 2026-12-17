@@ -108,5 +108,10 @@
  A.clicks.reload=()=>A.load(true);A.clicks.close=()=>document.querySelector('#modal')?.close();
  document.addEventListener('click',e=>{const b=e.target.closest('[data-v74]');if(!b||b.disabled||!current)return;const fn=A.clicks[b.dataset.v74];if(!fn)return;e.preventDefault();const f=b.closest('[data-v74-form]');Promise.resolve(fn(b,f)).catch(error=>{const node=f?.querySelector('[data-v74-form-error]');if(node)node.textContent=error.message;else{A.error=error.message;A.refresh();}});});
  document.addEventListener('change',e=>{if(e.target.name==='characterId'&&e.target.closest('[data-v74-form="downtime_request"]')){const el=e.target.closest('[data-v74-form]').querySelector('[data-v74-material-list]');window.kadimUiState?.clearWithin(el);el.innerHTML=materialInputs(own().find(c=>c.id===e.target.value));}});
- setInterval(()=>{if(current&&document.visibilityState!=='hidden'&&!A.busy)A.load(true);},5000);
+ let lastPoll=0;
+ setInterval(()=>{
+   if(!current||document.hidden||A.busy||A.loading)return;
+   if(Date.now()-lastPoll<19500&&!document.querySelector('[data-v74-live]:not([data-v74-live="rollBanner"])'))return;
+   lastPoll=Date.now();A.load(true);
+ },5000);
 })();

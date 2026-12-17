@@ -187,6 +187,7 @@ test('second DM uses an independent short session and shares conflict-safe saves
  const otherCampaign=(await query("insert into public.campaigns(code,name,state) values('OTHER1','Başka masa','{}') returning id"))[0].id;
  await db.exec('create table public.campaign_audit_log_v69(campaign_id uuid not null)');
  await db.exec(read('supabase/migrations/20261128112603_admin_co_dm_v88.sql'));
+ await db.exec(read('supabase/migrations/20261217202428_kadim_save_integrity_v853.sql'));
  const open=(id=campaign,password=adminPassword)=>as('service_role',()=>value('select kadim_admin_codm_open_v88($1,$2,$3) value',['admin',password,id]));
  const metadata=async()=>query('select id,code,name,state,updated_at from campaigns where id=$1',[campaign]);
  const before=await metadata(),notices=await query('select id,title from campaign_notifications order by id');

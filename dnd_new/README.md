@@ -4,9 +4,9 @@ Kadim Masa Defteri; D&D 5e 2014 kampanyaları için DM ve oyuncu panelleri, kara
 
 ## Güncel sürüm
 
-- Ürün sürümü: **3.12.2**
-- Build/modül sürümü: **v85.2 / Build 85.2**
-- Son paket: admin panelinden oda bazında, süreli ikinci DM oturumu
+- Ürün sürümü: **3.12.3**
+- Build/modül sürümü: **v85.3 / Build 85.3**
+- Son paket: eşzamanlı kayıt, yedek doğrulama ve oyun ekranı düzeltmeleri
 - Mimari: statik HTML/CSS, klasik global JavaScript ve Supabase RPC
 
 Güncel teknik gerçekler için [`PROJECT_STATE.md`](PROJECT_STATE.md), görevden dosyaya gitmek için [`PROJECT_INDEX.md`](PROJECT_INDEX.md), eski sürümlerin ayrıntıları için [`CHANGELOG.md`](CHANGELOG.md) kullanılır.
@@ -37,6 +37,8 @@ Build 85.2 dağıtımı: `20261128112603_admin_co_dm_v88.sql` sonrasında
 `kadim-admin` Edge Function’ını ve web dosyalarını yayımla. İkinci DM oturumu
 yalnız seçilen odaya erişir. Normal oyun ekranını ve v31 birleştirmeli kaydı
 kullanır. Oda ve denetim kaydı silme ikinci DM oturumuna kapalıdır.
+
+Build 85.3 dağıtımı: v83 ve v88 sonrasında `supabase/migrations/20261217202428_kadim_save_integrity_v853.sql` dosyasını uygula, ardından web dosyalarını yayımla. İşlevler mevcut tablolarda çalışır; önceki SQL paketlerini tekrar çalıştırma. Eski istemciden gelen sürümsüz toplu sistem kaydı reddedilir; masadaki açık sekmeleri yenile.
 
 ## Geliştirme akışı
 

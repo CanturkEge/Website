@@ -39,7 +39,15 @@ document.addEventListener('click',async e=>{let b=e.target.closest('button');if(
  if(b.dataset.rejectChar){let c=state.characters.find(x=>x.id===b.dataset.rejectChar);if(!confirm(`${c.name} reddedilsin mi? Oyuncu yeniden karakter oluşturabilecek.`))return;state.characters=state.characters.filter(x=>x.id!==c.id);save();await db.rpc('campaign_notification_emit',{p_user:auth.id,p_campaign:current.id,p_target:c.userId,p_title:'Karakter yeniden düzenlenmeli',p_body:'DM karakter başvurunu reddetti. Yeni bir karakter oluşturabilirsin.'});render()}
  if(b.dataset.day){sessionEnsure();let d=new Date(state.worldDate+'T12:00:00');d.setDate(d.getDate()+(+b.dataset.day));state.worldDate=d.toISOString().slice(0,10);save();render()}
  if(b.id==='sessionSetDate'){state.worldDate=$('#sessionWorldDate').value||state.worldDate;save();render()}
- if(b.id==='sessionLongRest'){if(!confirm('Tüm onaylı karakterlere Long Rest uygulansın mı?'))return;for(let c of state.characters.filter(x=>x.approvalStatus!=='pending')){c.hp=c.maxHp;c.tempHp=0;c.effects=(c.effects||[]).filter(x=>!SESSION_TRANSIENT_EFFECTS.has(typeof x==='string'?x:x?.name));c.spellSlotsUsed={};c.hitDiceSpent=0;c.resources={};window.v31SyncEncounterFromCharacter?.(c,{hp:true,effects:true})}save();await db.rpc('campaign_notification_emit',{p_user:auth.id,p_campaign:current.id,p_target:null,p_title:'Long Rest tamamlandı',p_body:'HP ve dinlenme kaynakları yenilendi; geçici savaş efektleri temizlendi.'});render()}
+ if(b.id==='sessionLongRest'){if(current.role!=='dm'||b.disabled||!confirm('Tüm onaylı karakterlere Long Rest uygulansın mı?'))return;const room=current;b.disabled=true;try{for(let c of state.characters.filter(x=>x.approvalStatus!=='pending')){c.hp=c.maxHp;c.tempHp=0;c.effects=(c.effects||[]).filter(x=>!SESSION_TRANSIENT_EFFECTS.has(typeof x==='string'?x:x?.name));c.spellSlotsUsed={};c.hitDiceSpent=0;
+   if(c.className==='Wizard'){
+     c.resources={...c.resources,v82_prepare_ready:1};
+     delete c.resources.v74_recovery;delete c.resources.v82_arcane_recovery_ready;
+   }else c.resources={};
+   window.v31SyncEncounterFromCharacter?.(c,{hp:true,effects:true})}
+   save();
+   if(!await window.flushSave?.()||current!==room)return toast('Dinlenme kaydı onaylanamadı; bildirim gönderilmedi.',true);
+   await db.rpc('campaign_notification_emit',{p_user:auth.id,p_campaign:current.id,p_target:null,p_title:'Long Rest tamamlandı',p_body:'HP ve dinlenme kaynakları yenilendi; geçici savaş efektleri temizlendi.'});if(current===room)render()}finally{b.disabled=false}}
  if(b.id==='sessionStartCombat'){if(!state.encounter.length)return alert('Önce savaş alanına karakter veya yaratık ekle.');state.encounter.forEach(x=>{if(!+x.init)x.init=1+Math.floor(Math.random()*20);x.turn=false});state.encounter.sort((a,z)=>z.init-a.init);state.encounter[0].turn=true;state.encounterRound=1;state.encounterActive=true;save();render()}
  if(b.id==='clearEncounter'){state.encounterActive=false;state.encounterRound=1}
  if(b.id==='sessionNextCombat'){if(!state.encounter.length)return;let i=state.encounter.findIndex(x=>x.turn);state.encounter.forEach(x=>x.turn=false);let next=(i+1+state.encounter.length)%state.encounter.length;if(i>=0&&next===0)state.encounterRound=(state.encounterRound||1)+1;state.encounter[next].turn=true;state.encounterActive=true;save();render()}
@@ -50,4 +58,9 @@ document.addEventListener('click',async e=>{let b=e.target.closest('button');if(
  if(b.id==='sessionSendMessage'){let message=$('#sessionMessage'),recipientField=$('#sessionRecipient'),body=message.value.trim();if(!body)return;let recipient=recipientField.value||null;b.disabled=true;let {error}=await db.rpc('campaign_message_send',{p_user:auth.id,p_campaign:current.id,p_recipient:recipient,p_body:body});if(error){b.disabled=false;return alert(error.message)}window.kadimUiState?.clearDirty(message);window.kadimUiState?.clearDirty(recipientField);message.value='';b.disabled=false;sessionLoadedRoom=null;await sessionLoadMessages(true)}
  if(b.id==='sessionReadNotifications'){await db.rpc('campaign_notification_read',{p_user:auth.id,p_campaign:current.id});await sessionLoadNotifications(true)}
 },true);
-setInterval(()=>{if(page==='chat')sessionLoadMessages(true);if(current)sessionLoadNotifications(true)},5000);
+let sessionLastPoll=0;
+setInterval(()=>{
+ if(!current||document.hidden)return;
+ if(page==='chat')sessionLoadMessages(true);
+ if(page==='notifications'||Date.now()-sessionLastPoll>=19500){sessionLastPoll=Date.now();sessionLoadNotifications(true)}
+},5000);

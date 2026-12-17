@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   const FORMAT='kadim-campaign-backup';
-  const ARRAY_KEYS=['quests','characters','npcs','encounter','encounterTemplates','customMonsters','guildInventory','market','customEffects','customSpecies','customClasses','log','relationshipsV75'];
+  const ARRAY_KEYS=['quests','characters','npcs','encounter','encounterTemplates','customMonsters','guildInventory','market','customEffects','customSpecies','customClasses','log','relationshipsV75','groundLoot','diceLog'];
   const KNOWN_KEYS=new Set(['session','notes',...ARRAY_KEYS,'diceLog','groundLoot','wallets','battle','map','marketSeedVersion','v44KarmaLedger','v51JusticeLedger']);
   const BLOCKED_KEYS=new Set(['__proto__','prototype','constructor']);
   const isObject=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -33,7 +33,30 @@
     if(recognized.length<2)throw Error('Dosya kampanya yedeğine benzemiyor; bilinen alanlar eksik.');
     for(const key of ARRAY_KEYS)if(key in source&&!Array.isArray(source[key]))throw Error(`${key} alanı liste olmalı.`);
     if('session'in source&&(!Number.isFinite(+source.session)||+source.session<0))throw Error('Oturum numarası geçersiz.');
-    const state=safeClone(source);return{state,wrapped,createdAt:wrapped?String(raw.createdAt||''):'',campaign:wrapped&&isObject(raw.campaign)?safeClone(raw.campaign):{},counts:counts(state),recognized:recognized.length};
+    const state=safeClone(source);
+    for(const key of ['session','characters','npcs','quests','encounter','market']){
+      if(!Object.hasOwn(state,key))throw Error('Eksik kampanya yedeği: '+key+' bulunamadı.');
+    }
+    if(!Number.isSafeInteger(state.session)||state.session<0)throw Error('Oturum numarası geçersiz.');
+    function records(rows,key){
+      if(!Array.isArray(rows))throw Error(key+' alanı liste olmalı.');
+      const ids=new Set();
+      for(const row of rows){
+        if(!isObject(row)||(!row.id&&!row.name&&!row.groundId))throw Error(key+' içinde geçersiz kayıt.');
+        if(row.id!=null){
+          const id=String(row.id);
+          if(!id.trim()||ids.has(id))throw Error(key+' içinde boş veya tekrarlı kimlik.');
+          ids.add(id);
+        }
+      }
+    }
+    for(const key of ['characters','npcs','encounter','market','groundLoot','guildInventory'])if(key in state)records(state[key],key);
+    for(const row of [...state.characters,...state.npcs]){
+      if('inventory' in row)records(row.inventory,'inventory');
+      for(const key of ['skills','effects','preparedSpells','xpHistory'])if(key in row&&!Array.isArray(row[key]))throw Error(key+' alanı liste olmalı.');
+    }
+    if('_restore853' in state)throw Error('Geçersiz yedek alanı.');
+    return{state,wrapped,createdAt:wrapped?String(raw.createdAt||''):'',campaign:wrapped&&isObject(raw.campaign)?safeClone(raw.campaign):{},counts:counts(state),recognized:recognized.length};
   }
   root.v76Backup={FORMAT,ARRAY_KEYS,safeClone,counts,validate};
 })(typeof window==='undefined'?globalThis:window);

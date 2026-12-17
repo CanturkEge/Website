@@ -180,6 +180,7 @@ function v33EnsureMap(){
     let location=map.locations.find(row=>row.id===seed.id);
     if(!location)continue;
     for(let key of ['name','region','summary','history','services','threat','intel','dungeonName','recommendedLevel','monsters','dungeonNotes','dmNotes','areaLevel']){
+      if(key==='dmNotes'&&current?.role!=='dm')continue;
       if(v33Blank(location[key])){location[key]=seed[key];changed=true}
     }
     if(location.dangerTier==null){location.dangerTier=seed.dangerTier;changed=true}

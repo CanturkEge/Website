@@ -1,17 +1,20 @@
 # Proje Durumu
 
-Son doğrulama: **2026-10-18**
+Son doğrulama: **2026-12-17**
 Referans branch: `main`
 Profesyonel baseline: `0ed6a2a` (`chore(website): establish professional baseline v2.5.0`)
 
 ## Aktif durum
 
-- Bu kaynak: **3.12.2 / v85.2 / Build 85.2**; admin panelinden ikinci DM oturumu.
+- Bu kaynak: **3.12.3 / v85.3 / Build 85.3**; kayıt bütünlüğü ve oyun ekranı düzeltmeleri.
+- `supabase/migrations/20261217202428_kadim_save_integrity_v853.sql`: v88 sonrasında uygulanır. Yalnız işlev tanımları değişir; veri taşıma, silme, dönüştürme veya yeni tablo yok. Önce ve sonra kampanya state, üyelik sayıları, cüzdan, sistem ve defter içerik özetleri karşılaştırılır.
+- `v31.js` düzenlemeleri sıraya alır, değişen kökleri gönderir ve yanıt sırasında yapılan düzenlemeleri korur. Silinen kimlikler geri dönmez. XP işlemi kimliği aynıysa ödül tekrarlanmaz. Geri yükleme ancak önizlenen kayıt hâlâ güncelse yapılır.
+- `v83.js` yalnız değişen grupları önceki sunucu değerleriyle gönderir. Aynı gruba çakışan yazılar reddedilir. Eski sekmeleri yenilemek gerekir. `tests/v853-integrity.test.cjs` bu sözleşmeleri izole veride sınar.
 - Giriş noktası: `index.html`
 - İlk yüklenen çekirdek: `config.js`, ardından `ui-state-manager.js`, `app.js`, `expansion.js`, `progression.js`, `admin.js`, `session.js`
 - Ek sürüm modülleri `config.js` içindeki sıralı listeden, `window.load` sonrasında yüklenir.
 - Veri katmanı: Supabase RPC + kampanya JSON state'i
-- Ana kayıt güvenliği: `v31.js` ve `v31-update.sql` birleştirme hattı
+- Ana kayıt güvenliği: `v31.js`, `v31-update.sql` ve son v853 migration içindeki birleştirme hattı
 - Aktif karakter yaratımı RPC'si: `character_create_player_v53`
 - Kampanya sesli sohbeti: `voice.js` + Supabase `livekit-token` Edge Function + LiveKit Cloud
 - Ses erişimi: ham değeri yalnız istemcide bulunan, veritabanında SHA-256 özeti tutulan `account_sessions_v54`

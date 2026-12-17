@@ -4,7 +4,18 @@ let v37PatchOrder='desc';
 
 const V37_PATCH_NOTES=[
   {
-    version:'3.12.2',build:'Build 85.2',title:'İkinci DM Oturumu',tag:'YÖNETİM',tone:'current',
+    version:'3.12.3',build:'Build 85.3',title:'Kayıt ve Oyun Ekranı Düzeltmeleri',tag:'DÜZELTME',tone:'current',
+    summary:'Eşzamanlı kayıtlar, yedekler ve DM notları için korumalar düzeltildi. Defter, tuzaklar ve evcil hayvanlar eski sol menüden açılır.',
+    added:[],
+    fixed:['Eski kayıt artık silinen karakteri veya taşınan eşyayı geri getirmez. Eşzamanlı XP işlemleri geçmişle birlikte hesaplanır.',
+      'Geç gelen güncellemeler sayfayı ve son düzenlemeyi geri almaz. Eksik yedekler ve eski önizlemeler reddedilir.',
+      'Kampanya yedeği yalnız DM tarafından alınır. Masa ve harita DM notları oyuncu verisinden çıkarıldı.',
+      'Defter sayfaları, tuzaklar ve pet işlemleri doğru kayda bağlandı. Bir bölümdeki işlem diğer bölümün kaydını ezmez.',
+      'Toplu uzun dinlenme Wizard hazırlığını açar. Eski karakterlerin boş yetenek listeleri ve normal oturum kapatma düzeltildi.'],
+    changed:['Menü bir kez çizilir. Yazarken kayıt hazırlama ve boşta beklerken yapılan istekler azaltıldı.']
+  },
+  {
+    version:'3.12.2',build:'Build 85.2',title:'İkinci DM Oturumu',tag:'YÖNETİM',tone:'stable',
     summary:'Yönetim panelinden açılan ikinci DM oturumu normal oyun ekranını ve kampanya araçlarını kullanır.',
     added:['Tek odaya bağlı ve iki saatlik Site Yönetimi oturumu.'],
     fixed:[],

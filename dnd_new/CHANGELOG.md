@@ -1,5 +1,14 @@
 # Kadim Masa Defteri — Kurulum
 
+## v85.3 — Kayıt ve oyun ekranı düzeltmeleri (3.12.3)
+
+- İki DM aynı anda kaydederken silinen karakter veya taşınan eşya geri gelmez. XP işlemleri kimlikleriyle birleştirilir; geç gelen yanıtlar açık sayfayı ve yeni değişiklikleri korur.
+- Eksik yedek, boş karakter listesiyle dolu masanın üzerine yazma ve güncelliğini kaybeden geri yüklemeler durdurulur. DM notları oyuncu yanıtından çıkarılır; dışa aktarma DM ile sınırlıdır.
+- Eski menüdeki Defter, Tuzaklar ve Evcil Hayvanlar güncel kayıtlara bağlandı. Aynı sistem bölümündeki çakışma sessizce veri kaybetmek yerine uyarı verir.
+- Toplu uzun dinlenme Wizard’ın günlük hazırlığını açar; bildirim başarılı kayıttan sonra gönderilir. Eski karakterlerde eksik listeler ve normal oturum kapatma düzeltildi.
+- Tek tıklamada çift çizim kaldırıldı. Kaydetme sırasında yalnız değişen ana alanlar gönderilir; boşta bildirim ve macera aracı sorguları seyrekleşir.
+- SQL: `supabase/migrations/20261217202428_kadim_save_integrity_v853.sql`; kampanya verilerine toplu işlem uygulanmaz.
+
 ## v85.2 — İkinci DM
 
 - Admin panelinde **İkinci DM Olarak Aç** normal oyun ekranını ayrı bir sekmede açar.

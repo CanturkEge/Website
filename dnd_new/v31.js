@@ -71,13 +71,23 @@ function v31Merge(base,local,remote){
       if(lh&&rh)out[key]=v31Merge(bh?base[key]:undefined,local[key],remote[key]);
       else if(lh)out[key]=v31Clone(local[key]);
     }
+    // An XP edit made while another save was in flight must survive its acknowledgement.
+    if(window.v78Xp&&Array.isArray(local.xpHistory)&&Array.isArray(remote.xpHistory)
+      &&!v31Equal(local.xpHistory,base.xpHistory)&&!v31Equal(remote.xpHistory,base.xpHistory)){
+      let known=new Set([...(base.xpHistory||[]),...remote.xpHistory].map(row=>row.id)),xp=remote;
+      for(let op of [...local.xpHistory].reverse()){
+        if(!op.id||known.has(op.id)||!['add','remove','set'].includes(op.mode))continue;
+        known.add(op.id);xp=window.v78Xp.apply(xp,op).character;
+      }
+      Object.assign(out,{xp:xp.xp,level:xp.level,xpHistory:v31Clone(xp.xpHistory)});
+    }
     return out;
   }
   if(v31StableArray(local)&&v31StableArray(remote)&&v31StableArray(base)){
     let b=new Map(base.map(x=>[v31ItemKey(x),x])),l=new Map(local.map(x=>[v31ItemKey(x),x])),r=new Map(remote.map(x=>[v31ItemKey(x),x])),out=[];
     for(let item of local){
       let key=v31ItemKey(item),baseItem=b.get(key),remoteItem=r.get(key);
-      if(baseItem&&!remoteItem){if(!v31Equal(item,baseItem))out.push(v31Clone(item));continue}
+      if(baseItem&&!remoteItem)continue;
       out.push(remoteItem?v31Merge(baseItem,item,remoteItem):v31Clone(item));
     }
     for(let item of remote){let key=v31ItemKey(item);if(!l.has(key)&&!b.has(key))out.push(v31Clone(item))}
@@ -96,53 +106,56 @@ let v31SaveActive=false;
 let v31RetryDelay=2500;
 let v31Adopting=false;
 
-function v31MissingRpc(error){return /campaign_save_v31|schema cache|could not find the function/i.test(error?.message||'')}
-async function v31CompatibilitySave(job,base){
-  let loaded=await db.rpc('campaign_load_v2',{p_user:auth.id,p_campaign:job.campaignId});
-  if(loaded.error||!loaded.data?.[0])throw loaded.error||new Error('Kampanya birleştirme için yüklenemedi');
-  let merged=v31Merge(base,job.snapshot,normalized(loaded.data[0].state));
-  let saved=await db.rpc('campaign_save_v2',{p_user:auth.id,p_campaign:job.campaignId,p_state:merged});
-  if(saved.error||!saved.data)throw saved.error||new Error('Uyumluluk kaydı başarısız');
-  toast('v31 SQL eksik: uyumluluk kaydı kullanıldı',true);
-  return merged;
+// The server merges object keys independently. Omit unchanged roots from both sides.
+function v31Changes(base,next){
+  let p_base={},p_state={};
+  for(let key of new Set([...Object.keys(base),...Object.keys(next)])){
+    if(v31Equal(base[key],next[key]))continue;
+    if(Object.hasOwn(base,key))p_base[key]=base[key];
+    if(Object.hasOwn(next,key))p_state[key]=next[key];
+  }
+  return {p_base,p_state};
 }
 async function v31Commit(job){
-  let base=v31BaselineCampaign===job.campaignId&&v31Baseline?v31Clone(v31Baseline):v31Clone(job.base||{});
-  let result=await db.rpc('campaign_save_v31',{p_user:auth.id,p_campaign:job.campaignId,p_base:base,p_state:job.snapshot});
-  let merged;
-  if(result.error&&v31MissingRpc(result.error))merged=await v31CompatibilitySave(job,base);
-  else{
-    if(result.error||result.data==null)throw result.error||new Error('Kampanya kaydedilemedi');
-    merged=result.data;
+  if(current?.id!==job.campaignId||v31BaselineCampaign!==job.campaignId||!v31Baseline)throw Error('Kampanya kaydı yeniden yüklenmeli');
+  v31NormalizeIds(state);
+  const snapshot=v31Clone(state),delta=job.restore
+    ?{p_base:{...v31Baseline,_restore853:true},p_state:snapshot}
+    :v31Changes(v31Baseline,snapshot);
+  const uiCommit=window.kadimUiState?.beginCommit($('#view'));
+  if(!Object.keys(delta.p_base).length&&!Object.keys(delta.p_state).length){
+    window.kadimUiState?.finishCommit(uiCommit);toast('Bulut güncel');return true;
   }
-  v31Baseline=v31Clone(merged);
-  v31BaselineCampaign=job.campaignId;
-  v31SaveFailed=false;
+  const result=await db.rpc('campaign_save_v31',{p_user:auth.id,p_campaign:job.campaignId,...delta});
+  if(result.error||!v31Object(result.data))throw result.error||Error('Kampanya kaydedilemedi');
+  const merged=result.data;
+  if(current?.id!==job.campaignId)return true;
+  v31Baseline=merged;
   v31RetryDelay=2500;
-  window.kadimUiState?.finishCommit(job.uiCommit);
-  if(current?.id===job.campaignId){
-    let before=JSON.stringify(state);
-    state=normalized(v31Merge(base,state,merged));
-    v31NormalizeIds(state);
-    if(typeof prEnsure==='function')prEnsure();
-    let hasDerivedChanges=!v31Equal(state,merged);
-    if(v31PendingSave?.campaignId===job.campaignId)v31PendingSave.snapshot=v31Clone(state);
-    if(JSON.stringify(state)!==before&&page!=='guide')render();
-    toast('Buluta kaydedildi');
-    if(realtimeChannel&&realtimeCampaignId===job.campaignId)await realtimeChannel.send({type:'broadcast',event:'campaign-changed',payload:window.kadimUiState?.realtimePayload({campaignId:job.campaignId})||{campaignId:job.campaignId,at:Date.now()}});
-    if(hasDerivedChanges&&!v31PendingSave&&current.role==='dm')save();
+  window.kadimUiState?.finishCommit(uiCommit);
+  // Rebase ONLY edits newer than the request. The response already includes this job.
+  const before=state;
+  state=normalized(v31Merge(snapshot,state,merged));
+  v31NormalizeIds(state);
+  if(typeof prEnsure==='function')prEnsure();
+  if(!v31Equal(before,state)&&page!=='guide')render();
+  if(!v31PendingSave&&!v31Equal(state,merged))save();
+  if(!v31PendingSave)toast('Buluta kaydedildi');
+  if(realtimeChannel&&realtimeCampaignId===job.campaignId){
+    Promise.resolve().then(()=>realtimeChannel?.send({type:'broadcast',event:'campaign-changed',payload:window.kadimUiState?.realtimePayload({campaignId:job.campaignId})||{campaignId:job.campaignId,at:Date.now()}})).catch(()=>{});
   }
   return true;
 }
 function v31QueuePending(){
-  if(!v31PendingSave)return v31SaveChain;
-  let job=v31PendingSave;
-  v31PendingSave=null;
+  if(!v31PendingSave||v31SaveActive)return v31SaveChain;
+  const job=v31PendingSave;
+  v31PendingSave=null;v31SaveActive=true;v31SaveFailed=false;
   clearTimeout(saveTimer);
-  v31SaveChain=v31SaveChain.then(async()=>{v31SaveActive=true;try{return await v31Commit(job)}finally{v31SaveActive=false}}).catch(error=>{
+  v31SaveChain=v31Commit(job).catch(error=>{
+    if(job.restore){job.error=error;return false}
     v31SaveFailed=true;
     if(current?.id===job.campaignId&&current.role==='dm'){
-      v31PendingSave={campaignId:job.campaignId,revision:v31Revision,snapshot:v31Clone(state),base:v31Clone(v31Baseline||job.base||{}),uiCommit:window.kadimUiState?.beginCommit($('#view'))};
+      v31PendingSave??=job;
       clearTimeout(saveTimer);
       saveTimer=setTimeout(v31QueuePending,v31RetryDelay);
       v31RetryDelay=Math.min(30000,v31RetryDelay*2);
@@ -150,36 +163,49 @@ function v31QueuePending(){
     toast('Kayıt hatası — otomatik tekrar denenecek',true);
     console.error('Kadim v31 save:',error);
     return false;
+  }).finally(()=>{
+    v31SaveActive=false;
+    if(v31PendingSave&&!v31SaveFailed){clearTimeout(saveTimer);saveTimer=setTimeout(v31QueuePending,350)}
   });
   return v31SaveChain;
 }
 async function flushSave(){
-  clearTimeout(saveTimer);
-  /* A switch/logout is also an explicit retry after a transient failure. */
-  if(v31PendingSave&&v31SaveFailed){
-    v31SaveFailed=false;
-    await v31QueuePending();
+  for(let i=0;i<10&&(v31PendingSave||v31SaveActive);i++){
+    if(!await v31QueuePending())return false;
   }
-  for(let i=0;i<3&&v31PendingSave&&!v31SaveFailed;i++){
-    await v31QueuePending();
-  }
-  await v31SaveChain;
-  return !v31SaveFailed;
+  return !v31PendingSave&&!v31SaveActive&&!v31SaveFailed;
 }
 window.flushSave=flushSave;
+// Unlike normal edits, an import is never replayed automatically on failure.
+window.v31Restore=async function(next){
+  if(current?.role!=='dm'||v31PendingSave||v31SaveActive)throw Error('Önce bekleyen kayıt tamamlanmalı.');
+  const before=state,room=current;
+  const job={campaignId:room.id,revision:++v31Revision,restore:true};
+  try{
+    state=next;v31NormalizeIds(state);prEnsure();
+    v31PendingSave=job;
+    if(!await v31QueuePending())throw job.error||Error('Yedek kaydedilemedi.');
+  }catch(error){
+    if(current===room&&state===next){state=before;render();queueMicrotask(()=>syncFromServer(false))}
+    throw error;
+  }
+};
 
 clearTimeout(saveTimer);
 save=function(){
   if(!current||current.role!=='dm')return Promise.resolve(false);
-  v31NormalizeIds(state);
-  v31Revision++;
-  v31PendingSave={campaignId:current.id,revision:v31Revision,snapshot:v31Clone(state),base:v31Clone(v31Baseline||state),uiCommit:window.kadimUiState?.beginCommit($('#view'))};
+  v31PendingSave={campaignId:current.id,revision:++v31Revision};
   v31SaveFailed=false;
   clearTimeout(saveTimer);
   saveTimer=setTimeout(v31QueuePending,350);
   toast('Kaydediliyor');
   return v31SaveChain;
 };
+if(earlyCampaign&&current?.id===earlyCampaign.id){
+  v31Baseline=earlyCampaign.base;
+  if(earlyCampaign.dirty)save();
+}
+earlyCampaign=null;
 
 function v31ResetCampaignCaches(){
   if(typeof prDiceRows!=='undefined')prDiceRows=[];
@@ -202,55 +228,64 @@ function v31ResetCampaignCaches(){
   window.kadimSyncQueued=false;
 }
 
-function v31AdoptLoadedCampaign(){
+function v31AdoptLoadedCampaign(raw=state){
   if(!current||v31Adopting)return;
   v31Adopting=true;
-  v31Baseline=v31Clone(state);
-  v31BaselineCampaign=current.id;
-  let before=JSON.stringify(state);
-  v31NormalizeIds(state);
-  if(typeof prEnsure==='function')prEnsure();
-  let changed=JSON.stringify(state)!==before;
-  v31Adopting=false;
-  if(changed&&current.role==='dm')save();
+  try{
+    v31Revision++;
+    v31Baseline=v31Clone(raw||{});
+    v31BaselineCampaign=current.id;
+    v31NormalizeIds(state);
+    if(typeof prEnsure==='function')prEnsure();
+    if(current.role==='dm'&&!v31Equal(state,v31Baseline))save();
+  }finally{v31Adopting=false}
 }
-
+window.v31OnLoad=raw=>{
+  v31ResetCampaignCaches();
+  $('#view').innerHTML='';
+  v31AdoptLoadedCampaign(raw);
+};
 const v31RenderBase=render;
 render=function(){
-  if(current&&v31BaselineCampaign!==current.id){
-    let oldView=$('#view');if(oldView)oldView.innerHTML='';
-    v31AdoptLoadedCampaign();
-  }
+  if(current&&v31BaselineCampaign!==current.id)window.v31OnLoad(state);
   return v31RenderBase();
 };
+let v31Navigation=0;
 const v31LoadBase=loadCampaign;
 loadCampaign=async function(id){
-  if(current?.id&&current.id!==id&&!(await flushSave()))return alert('Kayıt tamamlanamadı; kampanya değiştirilmedi. Bağlantıyı kontrol edip tekrar dene.');
-  v31ResetCampaignCaches();
-  v31Baseline=null;
-  v31BaselineCampaign=null;
-  await v31LoadBase(id);
-  if(current?.id===id&&v31BaselineCampaign!==id)v31AdoptLoadedCampaign();
+  const request=++v31Navigation;
+  if(current?.id&&!(await flushSave()))return alert('Kayıt tamamlanamadı; kampanya değiştirilmedi. Bağlantıyı kontrol edip tekrar dene.');
+  const rev=v31Revision;
+  await v31LoadBase(id,()=>{
+    if(request!==v31Navigation)return false;
+    if(rev!==v31Revision){render();toast('Masa güncellendi. Odayı tekrar seç.',true);return false}
+    return true;
+  });
+  if(request!==v31Navigation||current?.id!==id)return;
   window.scrollTo?.(0,0);let aside=document.querySelector('aside');if(aside)aside.scrollTop=0;
 };
 const v31SyncBase=syncFromServer;
 syncFromServer=async function(showStatus=false){
-  if(document.hidden&&!showStatus)return;
-  if(!current)return;
+  if(document.hidden&&!showStatus||!current)return;
   if(syncLoading){window.kadimSyncQueued=true;return}
-  if(current.role==='dm'&&!(await flushSave()))return toast('Bulut eşitleme bekletildi; yerel kayıt korunuyor',true);
-  let campaignId=current.id;
-  await v31SyncBase(showStatus);
-  if(current?.id!==campaignId)return;
-  v31Baseline=v31Clone(state);
-  v31BaselineCampaign=campaignId;
-  let before=JSON.stringify(state);
+  const room=current;
+  if(room.role==='dm'&&!(await flushSave()))return toast('Bulut eşitleme bekletildi; yerel kayıt korunuyor',true);
+  if(current!==room)return;
+  const rev=v31Revision;
+  let accepted=false;
+  await v31SyncBase(showStatus,raw=>{
+    if(current!==room||rev!==v31Revision||v31PendingSave||v31SaveActive)return false;
+    v31Baseline=v31Clone(raw||{});v31BaselineCampaign=room.id;
+    accepted=true;return true;
+  });
+  if(!accepted||current!==room||rev!==v31Revision)return;
   v31NormalizeIds(state);
   if(typeof prEnsure==='function')prEnsure();
-  if(current.role==='dm'&&JSON.stringify(state)!==before)save();
+  if(room.role==='dm'&&!v31Equal(state,v31Baseline))save();
 };
 const v31LobbyBase=showLobby;
 showLobby=async function(){
+  v31Navigation++;
   if(!(await flushSave()))return alert('Kayıt tamamlanamadı; salon ekranına geçilmedi. Bağlantıyı kontrol edip tekrar dene.');
   v31ResetCampaignCaches();
   v31Baseline=null;
@@ -259,7 +294,7 @@ showLobby=async function(){
 };
 
 $('#homeLink').onclick=async e=>{e.preventDefault();if(typeof coDmMode!=='undefined'&&coDmMode){page='dashboard';render();return}await showLobby()};
-$('#logoutBtn').onclick=async()=>{if(!(await flushSave()))return alert('Kayıt tamamlanamadığı için çıkış durduruldu. Bağlantıyı kontrol edip tekrar dene.');if(typeof coDmMode!=='undefined'&&coDmMode)return closeCoDmSession();localStorage.removeItem('kadim-auth');location.reload()};
+$('#logoutBtn').onclick=async()=>{if(!(await flushSave()))return alert('Kayıt tamamlanamadığı için çıkış durduruldu. Bağlantıyı kontrol edip tekrar dene.');if(typeof coDmMode!=='undefined'&&coDmMode)return closeCoDmSession();return logoutAccount()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();else if(current)syncFromServer(false)});
 window.addEventListener('pagehide',()=>{flushSave()});
 window.addEventListener('beforeunload',event=>{if(v31PendingSave||v31SaveActive||v31SaveFailed){event.preventDefault();event.returnValue=''}});

@@ -1,18 +1,19 @@
 /* Isolated manual/browser fixture: localhost, synthetic data and production assets/SQL. */
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {createFixture,ids}=require('./v74-db-fixture.cjs');const root=path.resolve(__dirname,'..');
-(async()=>{const f=await createFixture();await f.db.exec(fs.readFileSync(path.join(root,'v83-update.sql'),'utf8'));
+(async()=>{const f=await createFixture();await require('./v853-fixture.cjs')(f.db);
+ const view=async user=>(await f.db.query('select state from kadim_moderation_v85.campaign_load_v2($1,$2)',[user,ids.campaign])).rows[0].state;
  const members=[{userId:ids.dm,name:'Dungeon Master',role:'dm'},{userId:ids.player,name:'Oğuzhan',role:'player'},{userId:ids.other,name:'Ayla',role:'player'}];
  async function rpc(name,args,role){
-  if(name==='fixture_boot')return {auth:{id:ids[role],name:members.find(m=>m.userId===ids[role])?.name,sessionToken:'test-'+role},campaign:{id:ids.campaign,name:'Build 83 Deneme Masası',code:'TEST83',role:role==='dm'?'dm':'player'},state:await f.state(),members};
+  if(name==='fixture_boot')return {auth:{id:ids[role],name:members.find(m=>m.userId===ids[role])?.name,sessionToken:'test-'+role},campaign:{id:ids.campaign,name:'Build 83 Deneme Masası',code:'TEST83',role:role==='dm'?'dm':'player'},state:await view(ids[role]),members};
   if(name==='tools_load_v74')return (await f.db.query('select tools_load_v74($1,$2) data',[args.p_session_token,args.p_campaign])).rows[0].data;
   if(name==='tools_action_v74')return (await f.db.query('select tools_action_v74($1,$2,$3,$4) data',[args.p_session_token,args.p_campaign,args.p_action,args.p_payload])).rows[0].data;
-  if(name==='campaign_save_v31')return (await f.db.query('select campaign_save_v31($1,$2,$3,$4) data',[args.p_user,args.p_campaign,args.p_base,args.p_state])).rows[0].data;
+  if(name==='campaign_save_v31')return (await f.db.query('select kadim_moderation_v85.campaign_save_v31($1,$2,$3,$4) data',[args.p_user,args.p_campaign,args.p_base,args.p_state])).rows[0].data;
   if(name==='campaign_systems_load_v83')return (await f.db.query('select campaign_systems_load_v83($1,$2) data',[args.p_session_token,args.p_campaign])).rows[0].data;
   if(name==='campaign_systems_save_v83')return (await f.db.query('select campaign_systems_save_v83($1,$2,$3,$4) data',[args.p_session_token,args.p_campaign,args.p_public,args.p_private])).rows[0].data;
   if(name==='campaign_notebook_save_v83')return (await f.db.query('select campaign_notebook_save_v83($1,$2,$3) data',[args.p_session_token,args.p_campaign,args.p_book])).rows[0].data;
   if(name==='campaign_pet_action_v83')return (await f.db.query('select campaign_pet_action_v83($1,$2,$3,$4) data',[args.p_session_token,args.p_campaign,args.p_action,args.p_payload])).rows[0].data;
-  if(name==='campaign_load_v2')return [{id:ids.campaign,name:'Build 83 Deneme Masası',code:'TEST83',role:args.p_user===ids.dm?'dm':'player',state:await f.state(),members}];
+  if(name==='campaign_load_v2')return [{id:ids.campaign,name:'Build 83 Deneme Masası',code:'TEST83',role:args.p_user===ids.dm?'dm':'player',state:await view(args.p_user),members}];
   if(/wallet.*list|wallets|wallet_list/.test(name))return (await f.db.query('select * from campaign_wallets')).rows;
   return [];
  }

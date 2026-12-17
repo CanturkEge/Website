@@ -11,7 +11,7 @@
   function updateButton(){const button=$('#importBtn');if(button)button.hidden=!current||current.role!=='dm'}
   function countRows(now,next){const labels={characters:'Karakter',npcs:'NPC',items:'Envanter eşyası',relations:'İlişki',quests:'Görev',encounter:'Aktif savaşçı',market:'Market ürünü'};return Object.entries(labels).map(([key,label])=>`<tr><th>${label}</th><td>${now[key]||0}</td><td>${next[key]||0}</td></tr>`).join('')}
   function preview(result,file){
-    candidate={...result,campaignId:current.id,fileName:file.name};const currentCounts=B.counts(state),sourceName=result.campaign?.name||file.name;
+    candidate={...result,campaignId:current.id,fileName:file.name,revision:v31Revision,base:v31Baseline};const currentCounts=B.counts(state),sourceName=result.campaign?.name||file.name;
     modal('Kampanya Yedeğini İçe Aktar',`<div class="v76-restore"><p><b>${esc(sourceName)}</b> dosyası okunup doğrulandı.</p><table><thead><tr><th>İçerik</th><th>Şu an</th><th>Yedek</th></tr></thead><tbody>${countRows(currentCounts,result.counts)}</tbody></table><div class="v76-warning"><b>Bu işlem mevcut kampanya state’ini değiştirir.</b><p>Onayladığında önce şu anki durum ayrıca bilgisayarına indirilecek. Hesaplar, üyeler, başarımlar, market teklif geçmişi, işlem logu ve Build 74’ün ayrı macera kayıtları bu JSON tarafından değiştirilmez.</p></div>${result.wrapped?`<small>Yedek tarihi: ${esc(result.createdAt||'Belirtilmemiş')}</small>`:'<small>Eski biçimli yedek algılandı; doğrudan kampanya state’i olarak alınacak.</small>'}<label class="v76-confirm"><input id="v76Acknowledge" type="checkbox"> Sayıları kontrol ettim ve bu kampanyanın üstüne yüklemek istiyorum.</label><button type="button" id="v76RestoreConfirm" class="danger" disabled>Yedeği Geri Yükle</button></div>`);
   }
   async function readFile(file){
@@ -22,14 +22,18 @@
   }
   async function restore(button){
     if(!candidate||!current||current.role!=='dm'||candidate.campaignId!==current.id)return alert('Kampanya değişti; dosyayı yeniden seç.');
-    const before=clone(state),stamp=new Date().toISOString().replace(/[:.]/g,'-');download(before,`otomatik-oncesi-${stamp}`);button.disabled=true;button.textContent='Geri yükleniyor…';
+    if(!candidate.counts.characters&&state.characters.length)return alert('Boş karakter listesi mevcut karakterlerin üzerine yazılamaz.');
+    const room=current,file=candidate,stamp=new Date().toISOString().replace(/[:.]/g,'-');button.disabled=true;button.textContent='Geri yükleniyor…';
     try{
       if(typeof flushSave==='function'&&!await flushSave())throw Error('Bekleyen kayıt tamamlanamadı. İnternet bağlantısını kontrol et.');
-      state=normalized(clone(candidate.state));if(typeof v31NormalizeIds==='function')v31NormalizeIds(state);if(typeof prEnsure==='function')prEnsure();
-      save();if(typeof flushSave==='function'&&!await flushSave())throw Error('Yedek Supabase’e kaydedilemedi.');
+      if(room!==current||file!==candidate||file.revision!==v31Revision||!v31Equal(file.base,v31Baseline))throw Error('Kampanya değişti; dosyayı yeniden seç.');
+      const before=clone(state);
+      download(before,'otomatik-oncesi-'+stamp);
+      await window.v31Restore(normalized({...before,...clone(file.state)}));
+      if(room!==current)return;
       candidate=null;$('#backupFile').value='';$('#modal').close();render();toast('Yedek başarıyla geri yüklendi');
     }catch(error){
-      state=before;try{save();await window.flushSave?.()}catch{}button.disabled=false;button.textContent='Yedeği Geri Yükle';alert(`Geri yükleme tamamlanamadı: ${error.message}`);
+      button.disabled=false;button.textContent='Yedeği Geri Yükle';alert(`Geri yükleme tamamlanamadı: ${error.message}`);
     }
   }
   const renderBase=render;render=function(){const result=renderBase();updateButton();return result};updateButton();

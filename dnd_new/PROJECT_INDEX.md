@@ -1,6 +1,6 @@
 # Kadim Masa Defteri — Proje İndeksi
 
-Güncel sürüm: **v85.2 / uygulama v3.12.2 / Build 85.2**
+Güncel sürüm: **v85.3 / uygulama v3.12.3 / Build 85.3**
 Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sırası `config.js` içinden yönetilir.
 
 ## Hızlı kullanım
@@ -11,6 +11,7 @@ Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sıras
 
 | İstek | İlk okunacak | Gerekirse |
 |---|---|---|
+| Kayıt çakışması, XP, yedek ve DM gizliliği | `v31.js`, `supabase/migrations/20261217202428_kadim_save_integrity_v853.sql` | `app.js`, `v76-core.js`, `v83.js`, `tests/v853-integrity.test.cjs` |
 | Giriş, hesap, lobi, kampanya | `app.js` içinde hedef sembol | `supabase-setup.sql`, ilgili RPC SQL'i |
 | Mobil menü veya genel görünüm | ilgili CSS + DOM id'si | `mobile.css`, `style.css`, sürüm CSS'i |
 | Eski sol menü, üs, gelişmiş görev/karşılaşma, tuzak, fraksiyon, dünya olayı, pet, suç/kanun, ilahi kayıt veya defter | `v83.js`, `v83-core.js`, `v83.css` | güvenli ve role göre filtreli kayıt için `v83-update.sql`, eski v80 verisi için `v80.js` |
@@ -24,7 +25,7 @@ Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sıras
 | Görev panosu | `v50.js`, hedef görev için `v50-data.js` | eski `state.quests` için `app.js` |
 | Harita/kale | `v32.js`, `v33.js` | `v34-data.js`, `Map.png` yalnız görsel gerekirse |
 | Yol/binek/seyahat | `v38.js`, `v38-data.js` | `v34-data.js` |
-| Kampanya yedeği alma / içe aktarma | `v76.js`, `v76-core.js`, `v76.css`, `index.html` | güvenli kayıt için `v31.js`; yeni SQL gerekmez |
+| Kampanya yedeği alma / içe aktarma | `v76.js`, `v76-core.js`, `v76.css`, `index.html` | güvenli kayıt için `v31.js` ve v853 migration |
 | İlişkiler ve ayrıntılı parti statları | `v75.js`, `v75-core.js`, `v75.css` | kampanya state birleştirmesi için `v31.js`; yeni SQL gerekmez |
 | Savaş büyüleri, kaynaklar, etkiler, DM zar isteği | `v74-combat.js`, `v74-core.js`, `v74.css` | `v74.js`, `v74-update.sql`, `tests/v74-database.test.cjs` |
 | Belgeler, topluluk itibarı, dinlenme faaliyetleri | `v74.js`, `v74.css` | `v74-update.sql`, `RELEASE_V74.md` |
