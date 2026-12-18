@@ -1,0 +1,481 @@
+/* Kadim Masa · UI preview. Base values are deliberately independent of game state. */
+html.kadim {
+ --ink:#0f141c;--rail:#121821;--paper:#171f2a;--hover:#202a37;--stroke:#2a3441;--dim:#a2adbf;
+ --fg:#e6e9f0;--white:#f7f5ef;--gold:#e5bc79;--ochre:#362f29;--sage:#78cbb7;--plum:#bcadf4;
+ --sans:'Manrope Variable',system-ui,sans-serif;--serif:'Lora Variable',Georgia,serif;
+ --gutter:clamp(1.4rem,3.55vw,5rem);--side:15.6rem;
+ --bg:var(--ink);--text:var(--fg);--card:var(--paper);--line:var(--stroke);--muted:var(--dim);
+ color-scheme:dark;scrollbar-color:#394250 transparent;scrollbar-width:thin;
+}
+.kadim body,.kadim body:not(.landing-mode){margin:0;background:var(--ink)!important;color:var(--fg);font:500 1rem/1.55 var(--sans);text-rendering:optimizeLegibility}
+.kadim body:before,.kadim body:after,.kadim main:before,.kadim main:after,.kadim #appShell>aside:before,.kadim #appShell>aside:after{content:none!important}
+.kadim body [hidden],.kadim .landing-mode #appShell,.kadim body:not(.landing-mode) #landing{display:none!important}
+.kadim *{box-sizing:border-box;scrollbar-width:thin}
+.kadim :focus-visible{outline:2px solid var(--gold)!important;outline-offset:3px}
+.kadim ::selection{background:#a89cd747}
+.kadim :is(h1,h2,h3,h4,p,small,span,button,label,b,strong){letter-spacing:normal;text-shadow:none}
+.kadim button,.kadim summary{touch-action:manipulation;cursor:pointer}
+.kadim button,.kadim input,.kadim select,.kadim textarea{font-family:var(--sans);font-size:.9rem;line-height:1.45}
+.kadim :is(button,select){transition:background-color .14s,color .14s,border-color .14s}
+.kadim :is(button,button:hover){text-transform:none;transform:none;box-shadow:none}
+.kadim :is(button,input,select,textarea){min-width:0;max-width:100%}
+.kadim .km-icon{display:inline-block;vertical-align:middle;color:inherit;width:1.23rem;height:1.23rem;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+.kadim #appShell{display:block;min-height:100vh;padding:0;margin:0;width:auto;max-width:none;background:none}
+.kadim #appShell>main{margin-left:var(--side);padding:0 0 4rem;width:auto;min-width:0;background:transparent;max-width:none;overflow:visible}
+.kadim #appShell>aside{position:fixed;display:flex;flex-direction:column;inset:0 auto 0 0;height:100dvh;width:var(--side);max-width:90vw;gap:0;overflow:visible;background:var(--rail)!important;box-shadow:none;z-index:70;border:0;border-right:1px solid var(--stroke);padding:0;transform:none;color:var(--fg)}
+.kadim #appShell :is(aside .side-head,.campaign,.sidefoot,nav#nav,main>header,.header-actions){border:none;box-shadow:none;border-radius:0;background:none;min-width:0;margin:0}
+.kadim #appShell :is(aside,main>header) :is(button,.logo,summary){display:flex;align-items:center;gap:.73rem;min-height:2.44rem;font:600 .91rem/1.35 var(--sans);color:var(--dim);letter-spacing:normal;padding:.54rem .77rem;background:none;border:0;border-radius:.45rem;box-shadow:none;text-align:left;text-decoration:none;text-shadow:none;text-transform:none}
+.kadim #appShell :is(aside,main>header) :is(button,summary):hover,.kadim #appShell aside summary:focus-visible{color:var(--white);background:var(--hover)}
+.kadim #appShell .side-head{display:flex;align-items:center;justify-content:space-between;padding:0 1.3rem;min-height:4.65rem}
+.kadim #appShell .side-head .logo,.kadim .km-mark{font:600 1.46rem/1.15 var(--serif);color:var(--white);letter-spacing:-.02em;padding:0;display:flex;align-items:center;gap:.7rem}
+.kadim :is(.side-head,.km-mark) .km-die{width:2.28rem;height:2.48rem;stroke-width:1.5;color:var(--gold)}
+.kadim :is(.side-head,.km-mark) b{display:block;font:700 .75rem/1.45 var(--sans);text-transform:uppercase;letter-spacing:.17em;color:var(--gold)}
+.kadim #appShell aside .km-search{display:flex;align-items:center;justify-content:flex-start;gap:.5rem;margin:.4rem 1.1rem .85rem;width:auto;font-size:.875rem;min-height:2.45rem;background:#1b232e;color:#c1c9d5;border:1px solid #303a47}
+.kadim .km-search kbd{margin-left:auto;color:var(--dim);font:500 .75rem var(--sans)}
+.kadim #appShell .campaign{position:relative;display:block;margin:.15rem 1.26rem .15rem;padding:.4rem 0 .72rem;border-bottom:1px solid var(--stroke)}
+.kadim #appShell .campaign small,.kadim #nav .km-group h2{display:block;font:750 .75rem/1.4 var(--sans);color:#95a3b5;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap;margin:0}
+.kadim #appShell #campaignSelect{font:650 .96rem/1.4 var(--sans);color:var(--white);margin:0;background-color:transparent;border:0;padding:.34rem 1.5rem .12rem 0;width:100%;white-space:nowrap;text-overflow:ellipsis;max-height:none;min-height:0;box-shadow:none;background-position:right 3px center}
+.kadim #appShell select,.kadim dialog select,.kadim #landing select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='%23bcc8d2' stroke-width='2' fill='none' d='M4 7l6 6 6-6'/%3E%3C/svg%3E")!important;background-position:right .72rem center;background-size:.95rem;background-repeat:no-repeat;padding-right:2rem}
+.kadim option{background:var(--paper);color:var(--fg)}
+.kadim #appShell nav#nav{overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto;display:block;min-height:0;padding:0 .8rem 1rem}
+.kadim #nav .km-group{padding:0;margin:0;background:none;border:none;box-shadow:none}
+.kadim #nav .km-group h2{padding:.95rem .72rem .42rem}
+.kadim #nav .km-group :is(button,summary){display:flex;width:100%;height:auto;margin:.08rem 0;min-height:2.45rem;line-height:1.35;white-space:normal;color:#bdc6d3}
+.kadim #nav .km-group button[aria-current]{position:relative;color:#f3cb8d;background:linear-gradient(105deg,#d4a35b26,#d4a35b13)}
+.kadim #nav .km-group button[aria-current]:before{content:"";position:absolute;inset:.54rem auto .54rem 0;border-radius:0 3px 3px 0;width:3px;background:var(--gold)}
+.kadim #nav details:first-of-type{margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--stroke)}
+.kadim #nav .km-group[open]>button{font-size:.89rem;padding-left:1.65rem}
+.kadim summary::marker,.kadim summary::-webkit-details-marker{display:none}
+.kadim #nav summary,.kadim .km-settings summary,.kadim .km-fold>summary{list-style:none}
+.kadim :is(#nav,.km-settings,.km-fold) summary>.km-icon:last-child{margin-left:auto;width:1rem;color:var(--dim)}
+.kadim details[open]>summary>.km-icon:last-child{transform:rotate(180deg)}
+.kadim #appShell .sidefoot{position:relative;display:grid;border-top:1px solid var(--stroke);padding:.62rem .8rem;gap:0}
+.kadim #appShell #saveState{padding:0 .75rem .24rem;color:var(--sage);font:550 .78rem/1.4 var(--sans);white-space:normal;overflow-wrap:anywhere;max-height:4rem;overflow:auto;display:block}
+.kadim #appShell .km-settings>div{background:var(--paper);position:absolute;bottom:100%;left:1rem;width:calc(100% - 2rem);box-shadow:0 14px 30px #05091177;padding:.5rem;border-radius:.7rem;border:1px solid var(--stroke);max-height:65dvh;overflow:auto}
+.kadim #appShell :is(.km-settings>div button,#roomBadge){font:550 .88rem var(--sans);color:var(--fg);margin:0;width:100%;padding:.6rem .7rem}
+.kadim #appShell #roomBadge{color:var(--gold);background:none;border:none}
+.kadim #appShell #deleteCampaign{color:#ff9a9f}
+.kadim #appShell .km-settings>summary span{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--white)}
+.kadim #appShell :is(.km-shade,#closeMenu,#menu,.km-find){display:none}
+
+/* Heading and workspace */
+.kadim #appShell main>header{display:flex;align-items:center;justify-content:space-between;position:relative;inset:auto;z-index:20;gap:1rem;min-height:5rem;padding:.8rem var(--gutter);border-bottom:1px solid var(--stroke)}
+.kadim #appShell main>header>div:first-of-type{min-width:0}
+.kadim #appShell #roleLabel{font:600 .8rem/1.5 var(--sans);letter-spacing:.02em;margin:0 0 .19rem;color:var(--dim);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.kadim #appShell #pageTitle{font:550 1.44rem/1.25 var(--serif);color:var(--white);margin:0;letter-spacing:-.02em;text-transform:none}
+.kadim #appShell .header-actions{display:flex;align-items:center;gap:.28rem;padding:0;flex-wrap:nowrap;flex:none}
+.kadim #appShell .header-actions :is(.km-shortcut,#helpBtn,.km-find,#voiceToggle){width:2.42rem;height:2.42rem;padding:0;justify-content:center;position:relative;color:#c4cfde}
+.kadim #appShell .header-actions button.km-active{color:var(--gold)}
+.kadim #appShell .header-actions #quickRoll{border:1px solid #ddb77e75;background:#d5a65d18;color:#f2cb8f;padding:.53rem .93rem;gap:.5rem;white-space:nowrap;margin-left:.58rem;font-weight:750}
+.kadim #appShell .header-actions #quickRoll:hover{background:#d5a65d2b}
+.kadim #appShell #quickRoll svg{width:1.3rem;height:1.44rem}
+.kadim #appShell #voiceDock{position:static;display:block;inset:auto;filter:none;margin:0;padding:0;background:none;border:none}
+.kadim #appShell #voiceToggle{font-size:0;gap:0;box-shadow:none}
+.kadim #voiceToggle :is(span,#voiceCount){display:none}
+.kadim #voiceToggle #voiceCount:not(:empty):not([hidden]){font-size:0}
+.kadim #voiceDock.connected .km-headset,.kadim #voiceToggle[aria-expanded=true]{color:var(--sage)}
+.kadim #appShell #voicePanel{position:absolute;top:96%;right:1rem;bottom:auto;z-index:95;max-width:90vw;max-height:75dvh;background:var(--paper);box-shadow:0 16px 44px #0007;border:1px solid var(--stroke)}
+.kadim #view{display:block;min-width:0;width:100%;padding:1.75rem var(--gutter);max-width:96rem;margin:0 auto;background:none!important;line-height:1.55}
+.kadim #view .v27-page-note,.kadim #view>.session-strip,.kadim #view .v46-vitals article>span{display:none}
+.kadim #view>.card+.card,.kadim #view>.card+.grid,.kadim #view>.grid+.card{margin-top:1.25rem}
+.kadim #view :is(h2,h3,h4),.kadim dialog :is(h2,h3,h4),.kadim #voicePanel h3{color:var(--white);font-weight:600;line-height:1.3;font-family:var(--serif);text-shadow:none}
+.kadim #view :is(h2,h3){font-size:1.3rem;letter-spacing:-.016em;margin:0 0 .68rem}
+.kadim #view :is(p,li){color:#bbc6d4;font:500 .967rem/1.65 var(--sans);overflow-wrap:anywhere}
+.kadim #view :is(small,.muted),.kadim dialog small{color:var(--dim);font:550 .84rem/1.5 var(--sans)}
+.kadim :is(#view,#landing,#modal,#voicePanel,.km-palette,.admin-panel) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea,.input){
+ color:var(--fg);background-color:#151d28;border:1px solid #384454;border-radius:.5rem;padding:.6rem .8rem;font:500 .93rem/1.5 var(--sans);box-shadow:none;min-height:2.66rem;max-width:100%;accent-color:var(--gold)}
+.kadim :is(#modal,#view,#landing) :is(label,legend){color:#c8d0dc;font:600 .89rem/1.5 var(--sans)}
+.kadim ::placeholder{color:#93a1b4;opacity:1}
+.kadim :is(#modal,#view,#landing,.admin-panel) :is(button,.ghost,button.primary){background:#202a36;color:#e1e7ef;border:1px solid #354253;border-radius:.5rem;box-shadow:none;font:640 .875rem/1.42 var(--sans);padding:.56rem .9rem;letter-spacing:0;min-height:2.32rem}
+.kadim :is(#view,#modal,#landing) button:is(.active,.primary,.selected,[aria-pressed=true],#authSubmit){color:#1c1814!important;background:var(--gold)!important;border-color:var(--gold)!important;text-shadow:none!important}
+.kadim :is(#view,#modal,#landing) button.danger{background:#3b232c;border-color:#733a45;color:#ffb4b2}
+.kadim :is(#view,#modal,#landing) button:hover:not(:disabled){filter:brightness(1.14);border-color:var(--gold)}
+.kadim :is(#view,#modal,#landing) button:disabled{opacity:.52;cursor:not-allowed}
+.kadim :is(#view,#modal) :is(input,textarea,select):focus{border-color:var(--gold);outline-offset:0}
+.kadim :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--gold)}
+.kadim #view :is(.card,.v74-card,.v83-card,.v75-card,.v80-panel,.v44-card,.v77-section,.v51-section,.v73-section){color:var(--fg);background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;min-width:0}
+.kadim #view :is(.card,.v74-card):before,.kadim #view :is(.card,.v74-card):after{content:none}
+.kadim #view .grid{gap:1.75rem 2rem}
+.kadim #view :is(.empty,.v74-empty,.v73-empty,.v83-empty,.v75-empty,.v80-empty,.notice){padding:1rem;color:var(--dim);border-radius:.4rem;background:var(--paper);border:0;box-shadow:none;font:500 .93rem/1.6 var(--sans)}
+
+/* Character and DM spreads */
+.kadim #view:has(.km-hero){padding-top:0}
+.kadim #view .v46-character-page{display:block;min-width:0}
+.kadim #view .km-hero{
+ isolation:isolate;position:relative;display:flex;align-items:center;gap:clamp(1.6rem,2.5vw,3.4rem);min-height:clamp(15.2rem,19vw,21.6rem);margin:0 calc(-1 * var(--gutter));padding:2.35rem var(--gutter) 2.15rem;
+ background:linear-gradient(90deg,#0f141ce8,#0f141cb8 28%,transparent 72%),linear-gradient(0deg,var(--ink),transparent 46%),url(vadi.webp) 64% 29%/cover no-repeat}
+.kadim .km-face{width:2.7rem;height:2.7rem;flex:none;display:inline-grid;place-items:center;position:relative;border-radius:50%;background:linear-gradient(125deg,#394862,#182233);color:var(--gold);border:1px solid #ead6a765;font:600 1rem var(--serif)}
+.kadim .km-face[class*="km-face-"]{background-image:url(yoldaslar.webp);background-size:200% 200%}
+.kadim .km-face-1{background-position:100% 0%}.kadim .km-face-2{background-position:0% 100%}.kadim .km-face-3{background-position:100% 100%}
+.kadim .km-face.km-big{width:clamp(7.75rem,10vw,10rem);height:clamp(7.75rem,10vw,10rem);font-size:2.5rem;border:3px solid #10151c;box-shadow:0 0 0 1.5px var(--gold),0 5px 26px #060d18a8}
+.kadim .km-big>b{position:absolute;bottom:-.75rem;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:2rem;height:2rem;font:650 1.1rem var(--serif);color:#f7d491;background:#161e28;border-radius:50%;border:1px solid var(--gold)}
+.kadim #view .km-hero .km-name{min-width:0;text-shadow:0 1px 5px #07080bcc}
+.kadim #view .km-hero h2{font:550 clamp(2.3rem,3.4vw,3.75rem)/1.18 var(--serif);margin:.42rem 0 .28rem;letter-spacing:-.038em;overflow-wrap:anywhere;color:#fffaf3;text-shadow:0 1px 14px #0d10189c}
+.kadim #view .km-hero p{color:#e4e7ed;font:550 1rem/1.6 var(--sans);margin:0;text-shadow:0 1px 5px #000}
+.kadim #view .km-hero p span{padding:0 .26rem;color:var(--gold)}
+.kadim #view .km-caption{display:flex;align-items:center;gap:.4rem;color:#f9cf90;font-size:.8rem;font-weight:780;letter-spacing:.14em;text-transform:uppercase}
+.kadim .km-caption svg{width:1rem}
+.kadim #view .km-xp{display:flex;gap:.7rem;align-items:center;margin-top:.88rem;color:#d8dfeb;font:550 .825rem/1.4 var(--sans)}
+.kadim #view .km-xp .v78-xp-track{width:9.5rem;height:5px;background:#c6dcf437;border-radius:4px;box-shadow:none;border:0;margin:0}
+.kadim #view .km-xp .v78-xp-track>i{display:block;background:var(--gold);height:100%}
+.kadim #view .v46-vitals{display:grid;grid-template-columns:minmax(10.5rem,1.55fr) repeat(6,minmax(0,1fr));gap:0;align-items:center;border:0;border-bottom:1px solid var(--stroke);background:none;padding:1.1rem 0 1.56rem;margin-bottom:1.9rem}
+.kadim #view .v46-vitals article,.kadim #view .km-hp{display:grid;gap:.45rem;min-width:0;place-items:center;border-radius:0;padding:0 .24rem;margin:0;background:none;border:none;box-shadow:none}
+.kadim #view .km-hp{justify-items:start;padding:0 1rem 0 0}
+.kadim #view .v46-vitals article{border-left:1px solid var(--stroke)}
+.kadim #view .v46-vitals small{display:flex;align-items:center;gap:.38rem;font:600 .875rem/1.4 var(--sans);letter-spacing:0;text-transform:none;color:#bbc6d6;white-space:nowrap}
+.kadim #view .v46-vitals small svg{width:1.06rem;height:1.06rem;color:var(--gold)}
+.kadim #view .km-hp small svg{color:#ee8781;fill:#ee8781}
+.kadim #view .v46-vitals b{font:600 1.52rem/1.16 var(--serif);color:var(--white);text-shadow:none}
+.kadim #view .km-hp .v46-hero-hp{width:100%;margin:0;padding:0;display:grid;gap:.4rem}
+.kadim #view .km-hp .v46-hero-hp>span{font-size:.95rem;color:#c5cbda}
+.kadim #view .km-hp .v46-hero-hp>div,.kadim .km-health i{display:block;width:100%;height:.356rem;border:none;background:#482d35;overflow:hidden;border-radius:1rem}
+.kadim #view .km-hp .v46-hero-hp i,.kadim .km-health u{display:block;height:100%;background:#e68783;box-shadow:none}
+.kadim #view :is(.v46-character-grid,.km-dm-body){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4.3vw,5rem);align-items:start}
+.kadim #view :is(.km-right,.km-left,.km-dm-side){display:grid;gap:1.8rem;min-width:0}
+.kadim #view .km-line{display:flex;align-items:center;gap:.6rem;justify-content:space-between;min-height:2.4rem;margin-bottom:.65rem}
+.kadim #view .km-line h2{margin:0;font:550 1.39rem var(--serif)}
+.kadim #view button.km-jump{padding:.45rem 0;background:none;border:0;color:var(--gold);font:650 .875rem var(--sans);min-height:2rem;white-space:nowrap}
+.kadim #view .km-jump:hover{text-decoration:underline;text-underline-offset:4px}
+.kadim #view .v46-stat-card table{background:none;color:var(--fg);width:100%;border-collapse:collapse;table-layout:auto;overflow:visible;border:0}
+.kadim #view .v46-stat-card :is(td,th){background:none;text-align:center;border:0;border-bottom:1px solid var(--stroke);padding:.69rem .28rem;font:600 .955rem/1.52 var(--sans);font-variant-numeric:tabular-nums;text-transform:none;white-space:nowrap}
+.kadim #view .v46-stat-card th:first-child{text-align:left;padding-left:0}
+.kadim #view .v46-stat-card thead th{font:600 .81rem var(--sans);color:var(--dim);padding:.55rem .28rem .7rem}
+.kadim #view .v46-stat-card th svg{margin-right:.75rem;width:1.09rem;color:#97acbf}
+.kadim #view .v46-stat-card th small{margin-left:.28rem;font-size:.75rem}
+.kadim #view .km-mod{color:var(--sage);font-weight:700}
+.kadim .km-pro{color:var(--gold)}.kadim .km-pro:before{content:'◆';font-size:.7rem;vertical-align:middle;margin-right:.3rem}
+.kadim #view .km-legend{font-size:.81rem;margin-top:.9rem;color:var(--dim)}
+
+.kadim #view :is(.km-slots,.km-equip)>div:not(.km-line),.kadim .km-member,.kadim #view .km-dm-meta{display:flex;align-items:center;gap:.83rem;min-height:3.04rem;border-bottom:1px solid var(--stroke);font-size:.94rem}
+.kadim #view .km-orbs{display:flex;gap:.46rem;flex:1;justify-content:flex-end}
+.kadim #view .km-orbs i{display:block;width:.72rem;aspect-ratio:1;border-radius:50%;background:var(--plum);border:1px solid var(--plum)}
+.kadim #view .km-orbs i.out{background:none;border-color:#74668d}
+.kadim #view .km-slots b{color:#d0c7f6;font-size:.86rem;min-width:2.5rem;text-align:right;font-variant-numeric:tabular-nums}
+.kadim #view .km-equip>div svg{color:#cdab72}
+.kadim #view .km-member{padding:.86rem 0}
+.kadim #view .km-member small{display:block}
+.kadim #view .km-health{margin-left:auto;min-width:6rem;color:#ecb1a9;font-size:.87rem;text-align:right}
+.kadim #view .km-health i{margin:.25rem 0}
+.kadim #view .km-dm-meta{color:var(--dim);border:0;font-size:.86rem}
+.kadim #view .km-dm-meta span{margin-left:auto}
+.kadim #view .km-tools{display:flex;gap:.55rem;align-items:center;padding:1.3rem 0 .7rem;flex-wrap:wrap}
+.kadim #view .km-tools>span{margin-right:.3rem}
+.kadim #view .km-tools #sessionLongRest{margin-left:auto}
+.kadim #view .km-dm-body{margin-top:1.5rem}
+.kadim #view #notes{min-height:11rem;line-height:1.7}
+.kadim #view .km-fold{display:block;background:none!important;border-radius:0;border:0;border-bottom:1px solid var(--stroke);margin:0 0 .65rem;padding:0 0 .44rem}
+.kadim #view .km-fold>summary{display:flex;align-items:center;gap:.76rem;padding:.7rem .1rem;font:600 .94rem/1.4 var(--sans);color:#cbd3df}
+.kadim #view .km-fold>summary:hover,.kadim #view .km-fold>summary>svg:first-child,.kadim #view .km-fold[open]>summary{color:var(--gold)}
+.kadim #view .km-fold[open]>summary{margin-bottom:.82rem}
+.kadim #view .km-fold>summary:after{display:none}
+.kadim #view .v46-effects .v46-section-head,.kadim #view .v46-equipment .v46-section-head,.kadim #view .v46-identity .v46-section-head{border:none;padding:0;margin:0}
+.kadim #view .v46-effects .v46-clear-state{display:flex;align-items:center;padding:.5rem 0;gap:.8rem;background:none;border:0}
+.kadim #view .v46-effects .v46-clear-state :is(span,b){color:var(--sage);background:none;border:0}
+.kadim #view .v46-effects:has(.v46-clear-state) :is(small,.v46-section-head){display:none}
+.kadim #view .km-left .km-fold{margin-top:-1rem}
+.kadim #view .v46-character-page>.km-fold{margin-top:1rem}
+.kadim #view .session-control{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+
+/* Legacy layout constraints and the campaign rail */
+.kadim body:not(.landing-mode) #appShell:not([hidden]){display:block!important}
+.kadim #appShell>aside{width:var(--side)!important;overflow:visible!important;padding:0!important;scrollbar-color:#3b495a transparent}
+.kadim #appShell>main{max-width:none!important;width:auto!important;padding:0 0 3rem!important;margin:0 0 0 var(--side)!important}
+.kadim #appShell main>header{height:auto!important}
+.kadim #appShell .side-head .logo{margin:0!important}
+.kadim #appShell aside .km-search{background:#1b2531;border:1px solid #313b47;white-space:nowrap;gap:.45rem;padding:.58rem .68rem}
+.kadim #appShell .campaign{padding:.42rem 0 .74rem!important;margin:.15rem 1.38rem!important;background:none!important;border-bottom:1px solid var(--stroke)!important}
+.kadim #appShell #nav button.km-link,.kadim #appShell #nav .km-group summary{color:#b8c4d2!important;border:none!important;background:transparent!important;box-shadow:none!important;font:600 .9rem/1.35 var(--sans)!important;min-height:2.37rem;gap:.74rem}
+.kadim #appShell #nav button.km-link:hover,.kadim #appShell #nav summary:hover,.kadim #appShell #helpBtn:hover{background-color:var(--hover)!important;color:var(--white)!important}
+.kadim #appShell #nav .km-group button[aria-current]{color:#f3ca8b!important;background:linear-gradient(105deg,#d4a35b26,#d4a35b13)!important}
+.kadim #appShell #nav button.km-link svg,.kadim #appShell #nav .km-group summary svg{color:inherit;filter:none}
+.kadim #appShell #helpBtn,.kadim #appShell #voiceToggle .km-headset{color:#c4cfde!important;border:none!important;border-radius:7px!important;background:none!important}
+.kadim #appShell #voiceToggle .km-headset{display:grid;place-items:center;width:auto;padding:0}
+.kadim #appShell .sidefoot{position:relative!important;margin-top:0!important}
+.kadim #appShell .sidefoot #saveState{font-size:.8rem!important}
+.kadim #view header{height:auto!important;position:relative;top:auto;inset-inline:auto;margin-inline:0;z-index:auto;backdrop-filter:none}
+.kadim #view .v32-map-marker{transform:translate(-50%,-50%);padding:0}
+.kadim #view .v32-map-marker.selected{transform:translate(-50%,-50%) scale(1.13)}
+.kadim #view :is(.v38-token,.v38-prop,.v32-map-marker,.v38-board button){max-width:none;min-height:0}
+.kadim :is(#modal,.km-palette){max-width:min(94vw,65rem);max-height:88dvh;background:var(--paper)!important;color:var(--fg);border:1px solid #39475a;padding:1.5rem;box-shadow:0 24px 110px #0008;border-radius:1rem}
+.kadim :is(#modal,.km-palette)::backdrop{background:#030910b8;backdrop-filter:blur(4px)}
+.kadim #modal form,.kadim #modal #modalBody{background:none!important;border:0;padding:0;box-shadow:none}
+.kadim #modal .close{position:absolute;right:1rem;top:1rem}
+.kadim #modal #modalTitle{margin:0 2.7rem 1.3rem 0;font:600 1.55rem/1.4 var(--serif)}
+.kadim dialog.km-palette{margin:10vh auto auto;padding:.65rem;width:min(94vw,35rem);background:#161f2b!important}
+.kadim .km-palette :is(div,.km-match){display:flex;width:100%;align-items:center;gap:.8rem;padding:.64rem .85rem;justify-content:flex-start}
+.kadim .km-palette div{border-bottom:1px solid var(--stroke);color:var(--gold)}
+.kadim .km-palette div input{flex:1;background:none!important;border:0!important;outline:none!important;padding:0!important;font-size:1rem!important}
+.kadim .km-palette button{background:none;color:#dce2ed;box-shadow:none;border:0;text-align:left;font-size:.95rem;padding:.43rem}
+.kadim .km-palette section{max-height:55vh;overflow:auto;padding:.5rem 0}
+.kadim .km-palette .km-match small{margin-left:auto;color:var(--dim)}
+.kadim .km-palette .km-match:is(:hover,:focus-visible){color:var(--gold);background:#283241}
+.kadim #appShell .km-result{position:fixed;top:5.75rem;right:var(--gutter);background:#202938;box-shadow:0 .4rem 1.6rem #05090e80;border:1px solid #535567;display:flex;align-items:center;gap:.7rem;color:var(--gold);font:700 1.15rem var(--serif);padding:.85rem 1rem;border-radius:.7rem;z-index:48}
+.kadim #appShell .km-result small{font:600 .89rem var(--sans);color:var(--dim);margin-left:.55rem}
+
+/* Repeated headings, strips and tools from the individual rule modules */
+.kadim #view :is(.v26-page-head,.v46-inventory-hero,.v47-spell-hero,.v49-hero,.v33-map-head,.v64-boss-hero,.v73-achievement-hero,.v74-hero,.v75-hero,.v83-hero,.v51-divine-hero,.v51-hero,.v44-hero,.v80-head,.v37-patch-hero,.v69-audit-head,.v77-hero,.v68-money-head,.v38-travel-head,.v53-class-hero,.v81-head,.v52-cleric-hero,.pact-intro,.dice-hero,.v38-battle-head){
+ background:transparent!important;border:none!important;border-bottom:1px solid var(--stroke)!important;border-radius:0!important;box-shadow:none!important;
+ padding:0 0 1rem!important;gap:.9rem!important;margin:0 0 1.1rem;color:var(--fg);min-height:auto}
+.kadim #view :is(.v26-page-head,.v46-inventory-hero,.v47-spell-hero,.v49-hero,.v33-map-head,.v64-boss-hero,.v73-achievement-hero,.v74-hero,.v75-hero,.v83-hero,.v51-divine-hero,.v51-hero,.v44-hero,.v80-head,.v37-patch-hero,.v69-audit-head,.v77-hero,.v68-money-head,.v38-travel-head,.v53-class-hero,.v81-head,.pact-intro,.dice-hero,.v38-battle-head) :is(h2,h3){font-size:1.42rem!important;font-weight:550;letter-spacing:-.015em;color:var(--white)!important;margin:0 0 .4rem}
+.kadim #view :is(.v26-page-head,.v46-inventory-hero,.v47-spell-hero,.v49-hero,.v33-map-head,.v64-boss-hero,.v73-achievement-hero,.v74-hero,.v75-hero,.v83-hero,.v51-divine-hero,.v51-hero,.v44-hero,.v80-head,.v37-patch-hero,.v69-audit-head,.v77-hero,.v68-money-head,.v38-travel-head,.v53-class-hero,.v81-head,.pact-intro,.dice-hero) p{max-width:72ch;font-size:.927rem;margin:0 0 .3rem;color:var(--dim)}
+.kadim #view :is(.v26-kicker,.v46-kicker,.v73-kicker,.v77-kicker,.v81-kicker,.v83-role,.v73-hero-mark,.v47-hero-count small,.v49-hero-count small,.v75-player-mark,.v80-badge,.v50-player-note,.v37-version-note,.v46-inventory-hero>div:first-child,.v77-crest,.v47-spell-hero h2,.v49-hero h2,.v47-spell-hero p,.v49-hero p,.v37-patch-hero:before,.v74-hero>div>small,.v83-hero small,.v74-hero p,.v83-hero p,.v83-book-shell .v83-hero,.v80-head>div>small){display:none!important}
+.kadim #view :is(.v26-page-head,.v46-inventory-hero,.v47-spell-hero,.v49-hero,.v83-hero,.v74-hero){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.kadim #view :is(.v46-section-head,.v46-section-head.compact,.v75-section-head,.v74-section-head,.v51-section-title,.v53-section-title,.v53-trait-head,.v81-toolbar,.v35-market-sidebar,.shop-controls,.v75-tools,.v38-layers,.v81-actions,.v53-spell-tools,.v49-controls,.v47-controls,.v51-divine-tools,.v64-boss-tools,.v26-guide-tabs,.v27-monster-tools,.v37-patch-tools,.v75-list-head,.v47-filter-foot,.v49-filter-foot,.v34-market-tools,.v50-tools,.v50-assigned-panel,.v53-feature-columns>section,.v75-directory,.v75-layout>section,.v75-layout>aside,.v83-book-menu,.v37-patch-stats,.v81-book,.v81-list,.v30-profile,.v78-xp-panel,.v80-tabs,.v59-slot-list,.v74-desk,.v74-spell-grid,.v74-combat-title,.v69-audit-shell,.v73-memory-section,.v44-generator-main,.v44-history-list,.v51-reference,.v51-divine-footer,.v53-choice-title,.v53-spell-head,.v68-money-hub,.v68-money-grid,.v30-skills){background:none!important;border:0!important;box-shadow:none!important;padding:.45rem 0!important;border-radius:0!important;min-width:0}
+.kadim #view :is(.v46-inventory-totals,.v47-hero-count,.v49-hero-count,.v44-hero-stat,.v77-hero-meta,.v30-prof-summary,.v78-xp-facts,.v50-summary-strip,.v51-hero-axis,.v37-patch-stats,.v81-counts,.v27-coin-strip,.v53-trait-facts,.v73-achievement-stats,.v53-resource-grid){display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;background:none!important;border:0!important;box-shadow:none;padding:0;min-width:0;color:var(--dim)}
+.kadim #view :is(.v46-inventory-totals,.v47-hero-count,.v49-hero-count,.v30-prof-summary,.v78-xp-facts,.v50-summary-strip,.v37-patch-stats,.v81-counts,.v53-trait-facts,.v53-resource-grid)>:is(span,div,article){display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;background:none!important;border:0;border-right:1px solid var(--stroke);border-radius:0;box-shadow:none;padding:.4rem 1.1rem .4rem 0;font:550 .88rem var(--sans);text-transform:none;letter-spacing:0;color:var(--dim)}
+.kadim #view :is(.v46-inventory-totals,.v47-hero-count,.v49-hero-count,.v44-hero-stat,.v30-prof-summary,.v78-xp-facts,.v50-summary-strip,.v37-patch-stats,.v81-counts,.v53-trait-facts) b{font:700 1.02rem var(--sans);color:var(--gold)}
+
+/* Lists and reference pages */
+.kadim #view :is(.v47-spell-list,.v49-deity-list,.v27-monster-grid,.v64-boss-grid,.v75-dossier-list,.v37-release-list,.v50-player-list,.v27-npc-list,.v27-char-list,.v74-grid,.v51-order-list,.v51-law-grid,.v51-sin-grid,.v73-memory-grid,.v46-inventory-list,.v46-group-body,.v50-assigned-list,.v83-grid,.v51-affinity-list,.v80-list,.v78-xp-history,.v27-wallet-list,.chargrid,.tree-list,.v69-audit-list,.notification-list){display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start;min-width:0}
+.kadim #view :is(.v27-monster,.v27-char,.v27-wallet,.v27-npc,.v64-boss,.v46-inventory-group,.v47-spell-card,.v49-deity-card,.v75-dossier,.v37-release,.v50-player-quest,.v50-assigned-list>*,.v51-order-list details,.v51-law-grid details,.v51-sin-grid details,.v74-grid>article,.v73-memory-grid>*,.v51-affinity-list>article,.v80-list>article,.v83-grid>article,.v83-grid>[class*="span"],.chargrid>.sheet,.v69-audit-list>article,.tree-node,.v83-page details,.v27-fold,.v78-xp-history>*,.v53-feature,.v81-row,.v30-skill,.v59-slot-card,.v75-relation-list>article,.notification-list>article,.v46-item-card,.shop-item,.v26-step,.v51-history-grid>section){grid-column:auto!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--stroke)!important;border-radius:0!important;background:transparent!important;padding:.88rem 0!important;color:var(--fg)!important;min-width:0}
+.kadim #view :is(.v46-inventory-group,.v47-spell-card,.v49-deity-card,.v27-monster,.v64-boss,.v27-npc,.v75-dossier,.v37-release,.v50-player-quest,.v27-fold,.v51-order-tier,.v81-row,.v46-item-card){padding:0!important}
+.kadim #view :is(.v46-inventory-group,.v47-spell-card,.v49-deity-card,.v27-monster,.v64-boss,.v27-npc,.v75-dossier,.v37-release,.v50-player-quest,.v27-fold,.v51-order-tier,.v46-item-card,.v51-order-list details,.v51-law-grid details,.v51-sin-grid details)>summary,.kadim #view button.ia-summary,.kadim #view .v81-row{
+ padding:1rem .6rem!important;border:none!important;background:none!important;box-shadow:none!important;border-radius:.35rem!important;color:var(--fg)!important;font:600 .95rem/1.5 var(--sans)!important}
+.kadim #view :is(.v47-spell-card,.v49-deity-card,.v27-monster,.v64-boss,.v27-npc,.v75-dossier,.v37-release,.v50-player-quest,.v27-fold,.v51-order-tier,.v46-inventory-group):is([open],:hover)>summary,.kadim #view button.ia-summary:hover,.kadim #view .v81-row:is(.in-book,:hover){background:var(--paper)!important}
+.kadim #view :is(.v27-monster-body,.v27-fold-body,.v46-group-body,.ia-actions,.v46-item-panel,.v46-item-detail,.v47-spell-body,.v49-deity-body,.v75-dossier-body,.v50-player-body,.v64-boss-body,.v37-release-body,.v51-order-body,.v47-components,.v47-rule-text,.v49-history-note,.v49-domain,.v49-hook,.v49-cleric,.v51-identity,.v51-layer-grid article,.v26-info,.v50-info-block,.v50-player-reward,.v50-public,.v75-detail-grid>*,.v75-stat-grid>*,.v46-identity-grid>*,.v47-facts>*,.v49-facts>*,.v47-spell-columns>*,.v49-columns>*,.v27-monster-stats>*,.v27-monster-section,.v44-container-rule,.v44-odds,.v64-counter,.v75-combat-grid>*){border-color:var(--stroke)!important;background:none!important;box-shadow:none!important;color:#c4cfe0}
+.kadim #view details :is(summary b,summary strong),.kadim #view :is(.v81-row,.v30-skill,.v27-char-core,.v26-info,.sheet,.v46-item-title,.v46-item-detail,.v53-feature,.v59-slot-card,.v51-affinity-list) b{font:650 1rem/1.5 var(--sans);color:var(--fg)}
+.kadim #view :is(.v46-item-icon,.v46-group-icon,.v47-level,.v49-sigil,.v37-version,.v75-vital-mini,.v51-axis-card,.v51-band-note,.v47-summary-tags span,.v49-summary-domains span,.v27-badge,.v27-badges span,.v74-badge,.v83-badge,.v50-meta span,.v50-status-badge,.v53-slot-summary span,.pill,.pr-tags span,.v38-round,.v78-xp-thresholds span,.v51-character-strip button,.v81-source,.v64-boss-vitals span,.v27-monster-vitals span){background:#1c2734!important;color:#d3deee;border:none!important;box-shadow:none!important;font:600 .813rem/1.5 var(--sans);border-radius:.4rem}
+.kadim #view :is(.v47-level,.v49-sigil){color:var(--plum);font-size:1.1rem}
+.kadim #view :is(.v47-level.cantrip,.v50-status-badge,.v30-skill.trained b,.v81-row.in-book b){color:var(--sage)}
+
+.kadim #view .v46-inventory-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;margin-bottom:1.1rem}
+.kadim #view .v46-inventory-toolbar label{flex:1 1 14rem}
+.kadim #view .v46-inventory-toolbar label span{display:none}
+.kadim #view .v46-inventory-toolbar>div{flex-wrap:wrap;gap:.4rem}
+.kadim #view .v46-inventory-toolbar>div button{font-size:.84rem;padding:.52rem .64rem}
+.kadim #view .v46-inventory-layout{gap:2rem;grid-template-columns:minmax(0,2fr) minmax(13rem,1fr)}
+.kadim #view .v46-item-tags{display:flex;flex-wrap:wrap;gap:.73rem;margin:.16rem 0}
+.kadim #view .v46-item-tag{color:var(--dim);background:none!important;padding:0;border:0;font-size:.84rem}
+.kadim #view .v46-item-title em{font:650 .76rem var(--sans);color:var(--sage);border:none;background:none}
+.kadim #view .v46-item-copy>small{font-size:.81rem}
+.kadim #view .v46-section-head button{font-size:.83rem}
+.kadim #view .v46-group-body{padding:.2rem 0 .2rem 1rem}
+.kadim #view .v46-item-card:last-child{border:none!important}
+.kadim #view .v46-inventory-hero{padding-bottom:.4rem!important;margin-bottom:.48rem}
+.kadim #view :is(.v46-item-icon,.v46-group-icon){font-size:1.18rem;color:var(--gold)}
+
+/* Conversations, guilds and adventuring */
+.kadim #view :is(.chat-feed,.notification-list,.pact-panel,.pact-shell,.pact-thread,.pact-feed,.pact-box,.session-rollout,.pr-dicelog,.v25-dice-skill,.v25-dice-help,.formula-row,.pr-log-card,.v66-cart-lines,.v66-order-list,.v34-market-location,.shop-player-head,.v34-market-tools,.v27-coin-strip,.shop-control,.v26-guild-hero,.v77-closed,.v77-status,.v77-section,.v77-game,.v73-achievement-form,.v69-audit-head,.v83-book,.v83-paper,.v83-grid,.v75-party,.v80-shell,.v80-panel,.v80-form,.v80-list,.v50-brief,.v51-alignment,.v51-alignment-grid,.v51-history,.v74-combat,.v74-tools,.v74-roll,.v74-log,.v74-section-head,.v38-battle-shell,.combat-console,.v38-battle-tools,.v38-publish-tools,.v38-board-toolbar,.v38-board-stage,.v38-travel,.v38-player-help,.v38-initiative,.v38-battle-help,.v32-map-toolbar,.v33-section-head,.v33-story,.v33-locked){background:none!important;border-color:var(--stroke)!important;box-shadow:none!important;color:var(--fg);min-width:0}
+.kadim #view .chat-feed{display:flex;flex-direction:column;align-items:flex-start;padding:1rem 0;gap:1rem;border:none;height:clamp(20rem,55vh,45rem)}
+.kadim #view :is(.chat-feed article,.pact-message){background:#1b2431;border:0;box-shadow:none;border-radius:.2rem 1rem 1rem;max-width:min(83%,42rem);margin:0;padding:.8rem 1.16rem}
+.kadim #view :is(.chat-feed article.mine,.pact-message.from-dm){background:#1d373b;border-radius:1rem .2rem 1rem 1rem;align-self:flex-end}
+.kadim #view .chat-feed p{color:var(--fg);margin:.28rem 0 0}
+.kadim #view .notification-list article.unread{padding-left:1rem!important;border-left:3px solid var(--gold)!important}
+.kadim #view .pact-sigil{background:none;border:none;color:#e69398;font-size:2.4rem}
+.kadim #view :is(.v83-paper,.v83-paper p,.v83-paper input,.v83-paper textarea){color:var(--fg)!important;font:500 1.05rem/1.98 var(--serif)}
+.kadim #view .v83-paper{max-width:49rem;margin:auto;padding:2rem;border:none;background:#171f2a!important}
+.kadim #view .v83-paper textarea{background:repeating-linear-gradient(transparent,transparent calc(1.98em - 1px),#64768d47 1.98em);border:none}
+.kadim #view .v83-paper:before,.kadim #view .v83-paper:after{display:none}
+.kadim #view .v83-book-shell .v83-book{border:none;padding:.5rem 0}
+.kadim #view .v83-paper h2{color:var(--gold);font-size:1.9rem}
+.kadim #view .v83-paper :is(span,small,label){color:var(--dim)}
+.kadim #view .v74-grid{gap:1rem}
+.kadim [data-km-page=handouts] #view .v74-grid{grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr));gap:2rem}
+.kadim [data-km-page=handouts] #view .v74-grid article{padding:1.2rem 0!important;border-top:1px solid #a68f61!important}
+.kadim [data-km-page=handouts] #view .v74-grid p{font-family:var(--serif);line-height:1.85}
+.kadim [data-km-page=factions] #view .v74-grid article{display:grid;grid-template-columns:1fr auto;column-gap:1rem;align-items:center}
+.kadim [data-km-page=factions] #view .v74-grid article>*{grid-column:1}
+.kadim [data-km-page=factions] #view .v74-grid .v74-reputations{grid-column:2;grid-row:1/4}
+.kadim [data-km-page=downtime] #view .v74-grid article{padding-left:1.5rem!important;border-left:2px solid var(--sage)!important}
+.kadim #view :is(.v74-grid article,.v73-memory-grid article)>small:first-child{color:var(--gold);margin-bottom:.6rem;display:block}
+
+.kadim #view .chargrid>.sheet{display:grid;align-items:center;grid-template-columns:3rem minmax(7rem,1fr) minmax(5rem,1fr) minmax(4rem,.7fr);column-gap:1rem}
+.kadim #view .sheet .km-face{grid-column:1;grid-row:1/3}
+.kadim #view .chargrid>.sheet :is(p,h3){margin:0}
+.kadim #view .chargrid>.sheet p:first-of-type{grid-column:2;grid-row:2;font-size:.87rem}
+.kadim #view .chargrid>.sheet p:last-child{grid-column:3/-1}
+.kadim #view .hpbar{height:5px;border:0;background:#58353a}
+.kadim #view .hpbar i{background:#e68783;box-shadow:none}
+.kadim #view .v27-char-list .v27-char{padding:1.2rem 0!important}
+.kadim #view :is(.v27-char-core,.v27-card-actions,.v27-compact-head,.v78-xp-history,.v53-traits article,.v53-statgrid>div,.pr-statgrid>div,.v66-focus-list>*,.v52-cleric,.v52-cleric-columns>*){background:none;border-color:var(--stroke);box-shadow:none}
+.kadim #view .v27-coin-strip .coin{padding:.48rem .65rem;min-height:auto;background:none;border:0;font-size:1rem}
+
+/* Combat, catalogs, marketplace and the dice table */
+.kadim #view :is(.v46-slot,.v46-slot-icon,.v46-slot-body,.v46-equipment-bonuses,.v46-body-slots,.v38-battle-help,.v38-initiative>*,.v38-player-help,.v38-board-frame,.v38-tool-row,.v38-board-toolbar,.v38-player-card,.v38-map-settings,.v38-travel-controls,.v38-route-result,.v38-route-detail,.v38-house-rule,.v33-location-title,.v33-badges span,.v33-service-grid>*,.v33-story,.v74-desk,.v74-actions label,.v74-spell,.v74-resource,.v74-count,.v74-reputations>*,.v74-prose,.v77-game-grid>*,.v77-history,.v50-tools,.v50-tabs,.v81-help,.v81-counts span,.v81-tabs,.v53-sub-summary,.v81-source,.v26-guide-body,.v59-guide-grid>*,.v44-generator-layout>*,.v27-monster-top,.v27-monster-vitals,.v27-monster-actions,.v27-card-actions,.v27-char-core,.v37-release-title,.v37-release-body article,.v37-release-body section,.v37-change,.v75-tags>*,.v75-hero-stats,.v75-hero-stats>*,.v51-character-strip,.v51-hero-axis>*,.v51-alignment-grid button,.v51-history-grid article,.v69-log-row,.v26-actions,.v34-market-tools,.v35-market-catalog,.shop-control,.shop-switches,.shop-tabs,.shop-grid article,.v66-cart-line,.v66-order,.v66-npc-transfer,.v83-grid article,.v80-list>div,.v80-stat,.v80-actions,.v80-form label,.v80-grid section,.v83-card,.v83-actions,.v83-tags,.tree-node,.tree-list article,.v50-summary-strip>*){
+ background-color:var(--paper)!important;background-image:none!important;border-color:var(--stroke)!important;box-shadow:none!important;color:#c3cee0}
+.kadim #view :is(.v38-initiative>.active,.v38-initiative>.current){color:var(--gold)!important;border-color:var(--gold)!important;background-color:#322c25!important}
+.kadim #view .v38-battle-shell{padding:0;border:0;margin-top:1rem}
+.kadim #view :is(.v38-prop-layer,.v38-token-layer) button{line-height:1;min-height:0}
+.kadim #view .v38-board-toolbar button{padding:.4rem .65rem;min-height:2.1rem}
+.kadim #view :is(.v38-tool-row,.v38-publish-tools,.v38-board-toolbar){gap:.42rem}
+.kadim #view .v38-map-settings label,.kadim #view .v38-map-settings small{font-size:.82rem}
+.kadim #view :is(.v32-map-viewport,.v38-board-scroll){box-shadow:none;border:1px solid var(--stroke);border-radius:.62rem}
+.kadim #view .v33-map-head h2,.kadim #view .v38-battle-head h2{font-size:1.6rem!important}
+.kadim #view .v38-travel{margin-top:1.6rem}
+.kadim #view .v74-reputations>*{border-radius:.5rem;padding:.64rem .83rem}
+.kadim #view .dice-type-grid{grid-template-columns:repeat(auto-fit,minmax(5.4rem,1fr));gap:.65rem}
+.kadim #view .dice-type-grid button{min-height:4.3rem;background:var(--paper);padding:.6rem;border-color:var(--stroke)}
+.kadim #view .dice-type-grid b{font:650 1.05rem var(--serif);color:var(--white)}
+.kadim #view .dice-type-grid button[aria-pressed=true] :is(b,small){color:var(--ink)}
+.kadim #view .pr-d20{background:none;border-color:var(--gold);color:var(--gold);box-shadow:none}
+.kadim #view .session-rollout b{font:600 2.8rem var(--serif);color:var(--gold)}
+.kadim #view :is(.session-dice,.v27-market-layout,.v75-layout,.v44-generator-layout){gap:2rem}
+.kadim #view .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr));gap:1rem}
+.kadim #view .shop-grid article{border:0;border-radius:.55rem;padding:1.1rem!important}
+.kadim #view :is(.shop-tabs,.v26-guide-tabs,.v50-board-tabs,.v81-tabs,.v80-tabs,.v49-pantheon-strip,.v83-tabs,.v74-battle-tabs){display:flex;gap:.42rem;justify-content:flex-start;align-items:center;background:none!important;border:none;flex-wrap:wrap;overflow:visible}
+.kadim #view :is(.shop-tabs,.v26-guide-tabs,.v50-board-tabs,.v81-tabs,.v80-tabs,.v49-pantheon-strip,.v83-tabs,.v74-battle-tabs) button{font-size:.88rem;flex:none;width:auto;min-height:2.45rem;white-space:normal;letter-spacing:0}
+.kadim #view :is(.v77-page,.v73-achievement-page,.v51-page,.v75-page,.v37-patch-page,.v49-deities,.v47-spellbook,.v51-divine,.v80-shell,.v83-page,.v44-page){gap:1rem;color:var(--fg);font-family:var(--sans)}
+.kadim #view .v80-tabs button:not(.active){background:none;border:none;color:#b7c4d5}
+.kadim #view .v37-release-title :is(b,strong),.kadim #view .v75-dossier summary b{font:600 1.07rem var(--serif)}
+
+/* Entry and management */
+.kadim .landing-mode #landing:not([hidden]){background:linear-gradient(90deg,#0e151ffb 10%,#0e151ff5 31%,#0e151fc4 43%,#0e151f05 78%),url(vadi.webp) 68% center/cover;display:flex;align-items:flex-start;justify-content:center!important;padding:4rem 8vw!important;text-align:left}
+.kadim #landing :is(.crest,.rune,.tagline,footer),.kadim #landing:before,.kadim #landing .km-mark~h1,.kadim #landing:has(.km-mark) h1{display:none!important}
+.kadim #landing .km-mark{margin:0 0 3.6rem}
+.kadim #landing .km-welcome{font:550 clamp(2rem,3.2vw,3.7rem) var(--serif);margin:0 0 1rem;color:var(--white)}
+.kadim #landing .authbox{display:grid;gap:1rem;max-width:100%;width:min(100%,24rem);background:none!important;box-shadow:none!important;border:none!important;padding:0!important;margin:0}
+.kadim #landing .authbox label{display:grid;gap:.4rem;margin:0}
+.kadim #landing .authbox :is(input,button){width:100%;min-height:2.94rem}
+.kadim #landing .tabs{background:none;padding:0;gap:.5rem}
+.kadim #landing #authSubmit{margin:0}
+.kadim #landing #authMsg{height:auto;min-height:1.5rem;color:#f4c784}
+.kadim .admin-shell{font:500 1rem/1.55 var(--sans);color:var(--fg);background:var(--ink);max-width:85rem;margin:auto}
+.kadim .admin-shell :is(.admin-head,.admin-filter,.admin-campaign,.admin-user-row,.admin-stats article){background:none!important;border:0!important;border-bottom:1px solid var(--stroke)!important;padding:1rem 0;box-shadow:none;height:auto!important;color:var(--fg)}
+.kadim .admin-shell :is(button,input,select,textarea){color:var(--fg);background:var(--paper);border:1px solid var(--stroke);padding:.65rem;border-radius:.44rem}
+.kadim .admin-shell [aria-pressed=true]{color:var(--ink);background:var(--gold)}
+
+@media(max-width:1200px){
+ html.kadim{--gutter:1.75rem;--side:14.6rem}
+ .kadim #view .v46-vitals{grid-template-columns:minmax(8rem,1.4fr) repeat(6,1fr)}
+ .kadim #view .v46-vitals article small{display:grid;justify-items:center;gap:.4rem;font-size:.84rem}
+ .kadim #view :is(.v46-character-grid,.km-dm-body){gap:1.6rem;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ .kadim #view .v46-stat-card th small{display:none}
+ .kadim #view .v46-stat-card th svg{margin-right:.4rem}
+ .kadim #appShell .header-actions{gap:0}
+ .kadim #appShell .header-actions #helpBtn{display:none}
+}
+@media(max-width:1040px){
+ html.kadim{--side:17rem}
+ .kadim #appShell>main{margin:0!important}
+ .kadim #appShell>aside{width:var(--side)!important;transform:translateX(-105%)!important;transition:transform .2s;visibility:hidden}
+ .kadim .menu #appShell>aside{transform:translateX(0)!important;visibility:visible}
+ .kadim .menu #appShell .km-shade{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:60;background:#050911af;border:none;border-radius:0}
+ .kadim #appShell main>header{gap:.7rem;min-height:4.6rem}
+ .kadim #appShell main>header>div:first-of-type{flex:1 1 auto}
+ .kadim #appShell :is(#menu,#closeMenu,.km-find){display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:2.5rem;height:2.6rem;padding:0}
+ .kadim #appShell :is(#menu,#closeMenu):after{display:none}
+ .kadim #appShell :is(#menu,#closeMenu) svg{width:1.5rem;height:1.5rem}
+ .kadim #appShell .side-head{position:static}
+ .kadim #view :is(.v27-market-layout,.v44-generator-layout,.v75-layout,.v38-battle-layout,.session-dice,.v53-feature-columns,.v46-inventory-layout){grid-template-columns:minmax(0,1fr)}
+ .kadim #view .v35-market-sidebar{position:static}
+ .kadim #view :is(.v38-board-stage,.v38-board-frame,.v38-battle-shell,.v33-map-page,.v32-map-card,.v38-board-scroll,.v38-battle-tools){max-width:100%;min-width:0;margin-inline:0}
+}
+@media(max-width:760px){
+ html.kadim{--gutter:1.15rem}
+ .kadim #appShell main>header{padding:.6rem var(--gutter);gap:.45rem;min-height:4rem}
+ .kadim #appShell #pageTitle{font-size:1.15rem}
+ .kadim #appShell #roleLabel{font-size:.75rem}
+ .kadim #appShell .header-actions .km-shortcut,.kadim #appShell #quickRoll>span{display:none}
+ .kadim #appShell .header-actions #quickRoll{padding:.4rem .48rem;margin-left:.18rem}
+ .kadim #view{padding-top:1.15rem}
+ .kadim #view .km-hero{min-height:13rem;gap:1.4rem;padding-block:2rem;background-position:0 0,0 0,68% center}
+ .kadim #view .km-hero h2{font-size:2.15rem}
+ .kadim #view .km-hero p{font-size:.95rem}
+ .kadim #view .km-face.km-big{width:6.5rem;height:6.5rem}
+ .kadim #view .v46-vitals{grid-template-columns:repeat(3,1fr);row-gap:1.1rem;padding:.9rem 0 1.35rem;margin-bottom:1.3rem}
+ .kadim #view .v46-vitals article:nth-child(3n+2){border:none}
+ .kadim #view .v46-vitals article small{display:flex;font-size:.84rem}
+ .kadim #view .v46-vitals article b{font-size:1.28rem}
+ .kadim #view .km-hp{grid-column:1/-1;padding:0;display:flex;align-items:center;gap:1rem}
+ .kadim #view .km-hp .v46-hero-hp{display:flex;align-items:center;gap:.8rem;white-space:nowrap}
+ .kadim #view .km-hp b{font-size:1.2rem}
+ .kadim #view :is(.v46-character-grid,.km-dm-body,.v75-entity-grid,.v51-axis-grid,.v51-history-grid,.v51-result-grid,.v51-layer-grid,.v80-grid,.v68-money-grid,.v59-guide-grid,.v83-form,.v44-generator-layout,.v47-spell-columns,.v49-columns,.v50-info-grid,.v27-char-core,.v78-xp-panel,.v81-book,.v37-patch-stats,.v74-spell-grid,.v75-detail-grid,.v53-feature-columns,.v77-game-grid,.v75-entity-grid,.v47-selects,.v49-selects){grid-template-columns:minmax(0,1fr)!important;gap:1.25rem}
+ .kadim #view .v46-stat-card th small{display:inline}
+ .kadim #view .km-left,.kadim #view .km-right{gap:1.4rem}
+ .kadim #view .km-tools #sessionLongRest{margin-left:0}
+ .kadim #view .km-tools button{flex:auto;min-height:2.72rem}
+ .kadim #view .km-line h2{font-size:1.3rem}
+ .kadim #view .km-line button{font-size:.85rem}
+ .kadim #view :is(.v38-board-toolbar,.v38-tool-row,.v83-actions,.v27-card-actions,.v38-battle-head,.v74-section-head,.v83-book-menu,.v46-section-head,.v75-tools,.v46-inventory-totals,.v51-section-title,.v81-actions,.v51-divine-tools,.v80-head,.v78-xp-facts,.v77-hero,.v75-hero,.v64-boss-hero,.v37-patch-hero,.v73-achievement-hero,.v51-divine-hero,.v75-hero,.v26-page-head,.v27-monster-tools,.v37-patch-tools,.v49-filter-foot,.v47-filter-foot,.between,.toolbar){display:flex;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%;gap:.64rem}
+ .kadim #view .v80-grid>*{grid-column:1}
+ .kadim #view :is(.v46-inventory-totals,.v30-prof-summary,.v78-xp-facts,.v50-summary-strip)>span{font-size:.835rem;padding-right:.5rem;gap:.38rem}
+
+ .kadim #view .v83-paper{padding:1rem}
+ .kadim #view :is(input:not([type=checkbox]),textarea,select),.kadim #landing input{font-size:1rem}
+ .kadim #view .v46-inventory-toolbar>div{overflow:visible}
+ .kadim #view .v46-group-body{padding:0}
+ .kadim #view .v46-inventory-group>summary{grid-template-columns:auto minmax(0,1fr) auto;gap:.55rem}
+ .kadim #view .v46-inventory-group>summary strong{display:none}
+ .kadim #view .chargrid .sheet{grid-template-columns:2.8rem minmax(6rem,1fr) auto}
+ .kadim #view .chargrid .sheet .hpbar{grid-row:3;grid-column:2/-1}
+ .kadim #view .v38-battle-layout>*{min-width:0}
+ .kadim .landing-mode #landing:not([hidden]){align-items:center;background-position:0,71% center;background-image:linear-gradient(#0d132065,#0e151fed 35%,#0e151ffb),url(vadi.webp);padding:4rem 1.5rem!important}
+ .kadim #landing .km-mark{margin-bottom:3rem}
+}
+@media(max-width:540px){
+ .kadim #appShell main>header{padding:.66rem .66rem;flex-wrap:wrap;gap:.2rem}
+ .kadim #appShell main>header #roleLabel,.kadim #appShell #voiceDock{display:none}
+ .kadim #appShell #pageTitle{font-size:1rem;line-height:1.15}
+ .kadim #view .km-hero{gap:.95rem;min-height:13.2rem;align-items:flex-end;background-image:linear-gradient(0deg,var(--ink),#0f141cb3 34%,#0f141c18 81%),url(vadi.webp);background-position:center,73% center;padding-bottom:1rem}
+ .kadim #view .km-hero h2{font-size:1.85rem}
+ .kadim #view .km-hero p{font-size:.84rem}
+ .kadim #view .km-face.km-big{width:4.6rem;height:4.6rem;align-self:center;margin-top:3rem}
+ .kadim #view .km-caption{font-size:.75rem;letter-spacing:.09em}
+ .kadim #view .km-xp{gap:.5rem;font-size:.75rem;white-space:nowrap}
+ .kadim #view .km-xp .v78-xp-track{width:18vw}
+ .kadim #view .v46-stat-card :is(td,th){font-size:.88rem}
+ .kadim #view .v46-stat-card thead th{font-size:.76rem}
+ .kadim #view .v46-stat-card th small{display:none}
+ .kadim #view .v46-stat-card th svg{width:1rem}
+ .kadim #view .v46-vitals article small{gap:.29rem;font-size:.8rem}
+ .kadim #view .km-health{min-width:4.6rem;font-size:.79rem}
+ .kadim #view .km-member{gap:.54rem}
+ .kadim #view .km-member strong{overflow-wrap:anywhere}
+ .kadim #view .km-tools{gap:.44rem}
+ .kadim #view .km-tools button{padding:.5rem .65rem}
+ .kadim [data-km-page=factions] #view .v74-grid article{display:block}
+ .kadim #modal{padding:1rem}
+ .kadim .km-palette .km-match small{display:none}
+}
+@media(prefers-reduced-motion:reduce){.kadim *{scroll-behavior:auto!important;animation-duration:0s!important;transition-duration:0s!important}}
+
+/* Length and contrast fixes */
+.kadim #view .km-hp :is(small,.v46-hero-hp>span){overflow:visible;flex-shrink:0;white-space:nowrap;text-overflow:clip}
+.kadim #view .km-hp .v46-hero-hp>div{min-width:0;flex:1}
+.kadim #view .v46-stat-card table{display:table!important;width:100%!important}
+.kadim #view .v46-stat-card table th{letter-spacing:0!important}
+.kadim #view .v38-initiative button:disabled{opacity:1;cursor:default}
+.kadim #view .v38-initiative>button.active{background:#342f29!important;color:var(--gold)!important;border-color:#957858!important}
+.kadim #view .v38-initiative>button.active :is(b,span,small){color:#f6d9a1!important}
+.kadim #view .v38-initiative button small{font-size:.8rem}
+.kadim #view #v47Search,.kadim #view #v49Search{padding-left:.84rem}
+.kadim #view :is(.v47-search,.v49-search,.v75-search,.v50-search)>span{display:none}
+.kadim #view :is(.v47-selects,.v49-selects){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.kadim #view :is(.v47-spell-card,.v49-deity-card,.v27-monster,.v64-boss,.v27-npc,.v75-dossier,.v37-release,.v50-player-quest,.v27-fold,.v51-order-tier,.v46-item-card):is(details,article,div),.kadim #view .v46-inventory-group{padding:0!important;margin:0!important}
+.kadim #view .v47-spell-card>summary,.kadim #view .v49-deity-card>summary,.kadim #view button.ia-summary{padding:.85rem .65rem!important}
+.kadim #view .v47-spell-title em,.kadim #view .v49-deity-title em{font:500 .84rem/1.5 var(--sans);color:var(--dim)}
+.kadim #view .v47-summary-tags :is(span,em),.kadim #view .v49-summary-domains :is(span,em){font:600 .78rem/1.4 var(--sans);background:none;border-color:var(--stroke)}
+
+.kadim #view .v53-choice-title :is(small,span),.kadim #view .pr-locked-choice small{display:none}
+.kadim #view .pr-locked-choice{display:flex;align-items:center;gap:.7rem;background:none;border:none;padding:.14rem 0;margin:0}
+.kadim #view .pr-locked-choice span{font:600 .85rem var(--sans);color:var(--dim);text-transform:none;letter-spacing:normal}
+.kadim #view .pr-locked-choice b{font:650 .93rem var(--sans);color:var(--fg)}
+.kadim #view .v53-choice{gap:.5rem;margin:1.6rem 0}
+.kadim #view :is(.v30-profile .v27-fold,.v53-choice-title){margin:0!important;padding:0!important}
+.kadim #view .v30-profile>div:first-child h3{margin:0}
+.kadim #view .v30-profile button.km-jump{margin-left:auto}
+.kadim #view .v81-book{margin-top:.6rem}
+.kadim #view .v81-help{padding:.9rem;border-radius:.4rem;background:#1e2936;color:var(--fg);border:none;font-size:.9rem}
+.kadim #view .v47-search>input,.kadim #view .v49-search>input{padding-left:.85rem!important}
+.kadim #view .v47-spellbook,.kadim #view .v49-deities{gap:.72rem}
+@media(max-width:840px){.kadim #view :is(.v47-selects,.v49-selects){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:540px){
+ .kadim #appShell main>header #voiceDock:not([hidden]){display:block}
+ .kadim #appShell main>header #voiceToggle{width:2.1rem}
+ .kadim #appShell main>header .km-find{display:none!important}
+ .kadim #view :is(.v47-selects,.v49-selects) select{font-size:.88rem}
+ .kadim #view .km-hp .v46-hero-hp span{font-size:.84rem}
+}
+.kadim #appShell #view button.km-portrait{padding:0;background:none;border:0;box-shadow:none;border-radius:50%;overflow:visible;flex:none}
+.kadim #appShell #view button.km-portrait:hover .km-big{box-shadow:0 0 0 2px #ffdb97,0 0 15px #ffa63d33}
+.kadim .km-picker :is(h2,p){margin:.5rem .9rem;color:var(--fg)}
+.kadim .km-picker>div{justify-content:space-around;flex-wrap:wrap;gap:.4rem;padding:.65rem}
+.kadim .km-picker button{color:var(--gold);border:1px solid transparent}
+.kadim .km-picker button:hover{border-color:var(--gold)}
+.kadim .km-picker .km-face{width:4.5rem;height:4.5rem}
+.kadim #appShell #view .v38-initiative button.active{background:#352e26!important;border-color:#c4a56f!important}
+.kadim #appShell #view button:is(.primary,.selected,.active,[aria-pressed=true]):not(.v38-token,.v32-map-marker,.v38-initiative button) :is(b,small,span,strong){color:inherit!important}
+.kadim #appShell #view :is(.v46-inventory-group,.v47-spell-card,.v49-deity-card,.v27-monster,.v27-fold,.v46-item-card,.v64-boss,.v27-npc,.v75-dossier,.v37-release,.v50-player-quest,.v51-order-tier){padding:0!important}
+.kadim #appShell #view .v81-row{padding:.68rem .47rem!important}
+@media(max-width:540px){.kadim #view .km-portrait{align-self:center}.kadim #view .km-portrait .km-big{margin-top:3rem}.kadim .km-picker .km-face{width:3rem;height:3rem}}
+

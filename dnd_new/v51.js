@@ -210,6 +210,7 @@
   function v51ReadOpenGroups(){try{return new Set(JSON.parse(localStorage.getItem(v51NavStorageKey())||'[]'))}catch{return new Set()}}
   function v51WriteOpenGroups(){try{localStorage.setItem(v51NavStorageKey(),JSON.stringify([...document.querySelectorAll('#nav details.v51-nav-group[open]')].map(row=>row.dataset.v51NavGroup)))}catch{}}
   function v51GroupNav(){
+    if (window.kadimLayout) return window.kadimLayout.arrange();
     const nav=$('#nav');if(!nav||[...nav.children].some(node=>node.matches?.('details.v51-nav-group')))return;
     const buttons=[...nav.children].filter(node=>node.matches?.('button[data-page]'));if(!buttons.length)return;
     const buttonMap=new Map(buttons.map(button=>[button.dataset.page,button])),used=new Set(),open=v51ReadOpenGroups(),fragment=document.createDocumentFragment();

@@ -13,6 +13,7 @@ Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sıras
 |---|---|---|
 | Kayıt çakışması, XP, yedek ve DM gizliliği | `v31.js`, `supabase/migrations/20261217202428_kadim_save_integrity_v853.sql` | `app.js`, `v76-core.js`, `v83.js`, `tests/v853-integrity.test.cjs` |
 | Giriş, hesap, lobi, kampanya | `app.js` içinde hedef sembol | `supabase-setup.sql`, ilgili RPC SQL'i |
+| Yeni arayüz önizlemesi, sol menü, Ctrl + K, karakter ve DM | `kadim/masa.js`, `kadim/masa.css` | `v51.js` bağlantısı, `config.js`, `kadim/icons.js`, `kadim/fonts.css`, `kadim/CREDITS.txt` |
 | Mobil menü veya genel görünüm | ilgili CSS + DOM id'si | `mobile.css`, `style.css`, sürüm CSS'i |
 | Eski sol menü, üs, gelişmiş görev/karşılaşma, tuzak, fraksiyon, dünya olayı, pet, suç/kanun, ilahi kayıt veya defter | `v83.js`, `v83-core.js`, `v83.css` | güvenli ve role göre filtreli kayıt için `v83-update.sql`, eski v80 verisi için `v80.js` |
 | Karakter oluşturma/stat/species/class | `v53.js`, hedef kayıt için `v53-data.js` | `v30.js`, `v31.js`, `v53-update.sql` |

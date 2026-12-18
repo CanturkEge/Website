@@ -4,6 +4,12 @@ Son doğrulama: **2026-12-18**
 Referans branch: `main`
 Profesyonel baseline: `0ed6a2a` (`chore(website): establish professional baseline v2.5.0`)
 
+## Arayüz önizlemesi
+
+- `preview/kadim-arayuz` dalı 85.4 ile aynı oyun kodunu ve kayıt şemasını kullanır. Önbellek anahtarı 85.4.1; canlıya geçiş ayrı karardır. `backup/dnd-85.4-before-ui` dalı eski görünümü tutar.
+- `kadim/masa.js`, mevcut role ait menü ve sayfa çıktısını düzenler. `v51.js` içinde isteğe bağlı bağlanır. `kadim/masa.css` en son yüklenir. Portre tercihi bu tarayıcıda, menü grupları bu sekmede saklanır. Görseller, simgeler ve yazı tipleri yereldir.
+- Örnek verilerle sunulan ayrı tasarım önizlemesinde rol ve tasarım seçiciler bulunur; bu kontroller canlı istemciye dahil değildir. SQL değişikliği yoktur.
+
 ## Aktif durum
 
 - 85.4: v854-spells.js temel kataloğa 25 kayıt ve alt sınıf hakları ekler. v854-combat.js, v74 savaş araçlarının oyuncu / DM kontrollerini sağlar. Tur hakları ve hedef sonuçları campaign_tools_v74 içinde tutulur.

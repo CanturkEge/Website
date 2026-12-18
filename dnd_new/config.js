@@ -48,11 +48,13 @@ window.DM_CONFIG = {
   'v78.css',
   'v80.css',
   'v81.css',
-  'v83.css'
+  'v83.css',
+  'kadim/fonts.css',
+  'kadim/masa.css'
 ].forEach(href => {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = href + '?v=85.4';
+  link.href = href + '?v=85.4.1';
   document.head.appendChild(link);
 });
 
@@ -124,11 +126,13 @@ window.addEventListener('load', () => {
     'v81.js',
     'v854-combat.js',
     'v83-core.js',
-    'v83.js'
+    'v83.js',
+    'kadim/icons.js',
+    'kadim/masa.js'
   ]) {
     let s = document.createElement('script');
     s.async = false;
-    s.src = src + '?v=85.4';
+    s.src = src + '?v=85.4.1';
     document.body.appendChild(s);
   }
 });
