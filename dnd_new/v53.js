@@ -104,10 +104,7 @@
       const mode=typeof PR_AC_BASE!=='undefined'?PR_AC_BASE[character?.className]??10:10;
       if(mode==='unarmored-con')base=10+dex+con;
       else if(mode==='unarmored-wis')base=shield?10+dex:10+dex+wis;
-      else if(mode===14)base=12+Math.min(2,dex);
-      else if(mode===12)base=11+dex;
-      else if(mode===10)base=10+dex;
-      else base=Number(mode)||prAutoACBase(character);
+      else base=10+dex;
       const naturalBase=character?.species==='Lizardfolk'||character?.className==='Sorcerer'&&character?.subclass==='Draconic'?13+dex:0;if(naturalBase)base=Math.max(base,naturalBase);
     }
     if(character?.className==='Cleric'&&character?.subclass==='Forge'&&clampLevel(character.level)>=6&&armor?.armorType==='heavy')base+=1;
@@ -156,6 +153,7 @@
         if(character.className==='Paladin'&&character.subclass==='Watchers'&&level>=7)bonus+=prProf(level);
         if((character.feats||[]).some(feat=>String(feat).trim().toLocaleLowerCase('en-US')==='alert'))bonus+=5;return bonus;
       }
+      if(!Object.hasOwn(V30_SKILLS,raw))return bonus;
       const trained=typeof v30SkillProfs==='function'&&v30SkillProfs(character).includes(raw),expert=trained&&(character.expertise||[]).includes(raw),scoutExpert=character.className==='Rogue'&&character.subclass==='Scout'&&level>=3&&['Nature','Survival'].includes(raw);if(scoutExpert)bonus+=trained?(expert?0:prProf(level)):prProf(level)*2;else if(!trained&&character.className==='Bard'&&level>=2)bonus+=Math.floor(prProf(level)/2);else if(!trained&&character.className==='Fighter'&&character.subclass==='Champion'&&level>=7&&['STR','DEX','CON'].includes(keyResolved))bonus+=Math.ceil(prProf(level)/2);if(character.className==='Ranger'&&character.subclass==='Fey Wanderer'&&level>=3&&keyResolved==='CHA')bonus+=Math.max(1,prMod(prStats(character).WIS));if(character.className==='Fighter'&&character.subclass==='Samurai'&&level>=7&&raw==='Persuasion')bonus+=prMod(prStats(character).WIS);return bonus;
     };
   }
@@ -185,7 +183,7 @@
     const artificer=new Set((V53_ARTIFICER_SPELL_NAMES||[]).map(spellKey)),max=v53MaxSpellLevel(character),className=character?.className,config=v53CastingConfig(character),level=clampLevel(character?.level),magicalSecrets=className==='Bard'?(character.subclass==='Lore'&&level>=6?2:0)+(level>=18?6:level>=14?4:level>=10?2:0):0;
     return (V47_SPELLS||[]).filter(row=>{
       const classes=row.classes||[],subclasses=row.subclasses||[],base=classes.includes(className)||(className==='Artificer'&&artificer.has(spellKey(row.name))),special=config?.spellClass&&classes.includes(config.spellClass),divineSoul=className==='Sorcerer'&&character.subclass==='Divine Soul'&&classes.includes('Cleric'),subclassAccess=!['Cleric','Bard'].includes(className)&&!(className==='Druid'&&character.subclass==='Land')&&subclasses.includes(character?.subclass);
-      return base||special||divineSoul||subclassAccess||(magicalSecrets>0&&row.level>0);
+      return base||special||divineSoul||subclassAccess||magicalSecrets>0;
     }).filter(row=>row.level===0?Number(config?.cantrips?.[level]||0)>0:row.level<=max).map(row=>({
       id:`v47-${row.id}`,sourceId:row.id,name:row.name,nameTr:row.nameTr||row.name,spellLevel:row.level,requiredLevel:1,school:row.school,schoolTr:row.schoolTr||row.school,baseClass:(row.classes||[]).includes(className)||(className==='Artificer'&&artificer.has(spellKey(row.name))),note:`${row.schoolTr||row.school} • ${row.castingTime} • ${row.range}`,description:row.description||'',castingTime:row.castingTime,range:row.range,duration:row.duration,concentration:!!row.concentration,ritual:!!row.ritual
     })).sort((a,b)=>a.spellLevel-b.spellLevel||a.name.localeCompare(b.name,'en'));
@@ -194,8 +192,9 @@
   function v53AutomaticSpellNames(character){
     const names=new Set(),level=clampLevel(character?.level),max=v53MaxSpellLevel(character);
     if(character?.className==='Rogue'&&character?.subclass==='Arcane Trickster'&&level>=3)names.add(spellKey('Mage Hand'));
-    if(character?.className==='Cleric'&&character.subclass&&typeof v52Domain==='function'){const domain=v52Domain(character.subclass);for(const row of (domain?.spells||[]).filter(row=>level>=row[0])){names.add(spellKey(row[1]));names.add(spellKey(row[2]));}}
-    if(['Paladin','Ranger','Artificer'].includes(character?.className)||character?.className==='Sorcerer'&&['Aberrant Mind','Clockwork Soul'].includes(character.subclass))for(const row of V47_SPELLS||[])if(row.level>0&&row.level<=max&&(row.subclasses||[]).includes(character.subclass))names.add(spellKey(row.name));
+    if(character?.className==='Cleric'&&character.subclass&&typeof v52Domain==='function'){const domain=v52Domain(character.subclass);for(const row of (domain?.spells||[]).filter(row=>level>=row[0])){for(const n of row.slice(1))names.add(spellKey(window.v854Alias?.(n)||n));}}
+    if(window.v854Grants)for(const name of window.v854Grants(character))names.add(spellKey(name));
+    else if(['Paladin','Ranger','Artificer'].includes(character?.className)||character?.className==='Sorcerer'&&['Aberrant Mind','Clockwork Soul'].includes(character.subclass))for(const row of V47_SPELLS||[])if(row.level>0&&row.level<=max&&(row.subclasses||[]).includes(character.subclass))names.add(spellKey(row.name));
     return names;
   }
 
@@ -216,12 +215,13 @@
   function v53ValidateSpellSelection(character,selected,showAlert=true){
     const cantrips=selected.filter(row=>row.spellLevel===0),normal=selected.filter(row=>row.spellLevel>0&&!(character.className==='Warlock'&&row.spellLevel>5)),arcanum=selected.filter(row=>character.className==='Warlock'&&row.spellLevel>5),cantripLimit=v53CantripLimit(character),spellLimit=v53SpellLimit(character);
     let message='';
-    if(cantrips.length>cantripLimit)message=`En fazla ${cantripLimit} cantrip seçebilirsin.`;
-    else if(normal.length>spellLimit)message=`${character.className} Lv ${clampLevel(character.level)} için en fazla ${spellLimit} ${v53CastingConfig(character)?.mode==='known'?'bilinen':'hazırlanmış'} büyü seçebilirsin.`;
+    const extraSecrets=character.className==='Bard'?cantrips.filter(r=>!r.baseClass).length:0;
+    if(cantrips.length-extraSecrets>cantripLimit)message=`En fazla ${cantripLimit} cantrip seçebilirsin.`;
+    else if(normal.length+extraSecrets>spellLimit)message=`${character.className} Lv ${clampLevel(character.level)} için en fazla ${spellLimit} ${v53CastingConfig(character)?.mode==='known'?'bilinen':'hazırlanmış'} büyü seçebilirsin.`;
     else if(arcanum.some(row=>arcanum.filter(other=>other.spellLevel===row.spellLevel).length>1))message='Warlock Mystic Arcanum için 6–9. seviyelerin her birinden en fazla bir büyü seçebilirsin.';
     const config=v53CastingConfig(character),offSchool=config?.schools?normal.filter(row=>!config.schools.includes(row.school)).length:0,offSchoolLimit=clampLevel(character.level)>=20?4:clampLevel(character.level)>=14?3:clampLevel(character.level)>=8?2:1;
     if(!message&&config?.schools&&offSchool>offSchoolLimit)message=`${character.subclass}, çoğu Wizard büyüsünü ${config.schools.join(' / ')} okullarından seçer; bu seviyede okul dışı en fazla ${offSchoolLimit} büyü seçebilirsin.`;
-    const secretLimit=character.className==='Bard'?(character.subclass==='Lore'&&clampLevel(character.level)>=6?2:0)+(clampLevel(character.level)>=18?6:clampLevel(character.level)>=14?4:clampLevel(character.level)>=10?2:0):0,secretCount=normal.filter(row=>!row.baseClass).length;
+    const secretLimit=character.className==='Bard'?(character.subclass==='Lore'&&clampLevel(character.level)>=6?2:0)+(clampLevel(character.level)>=18?6:clampLevel(character.level)>=14?4:clampLevel(character.level)>=10?2:0):0,secretCount=selected.filter(row=>!row.baseClass).length;
     if(!message&&character.className==='Bard'&&secretCount>secretLimit)message=`Magical Secrets ile bu seviyede Bard listesi dışından en fazla ${secretLimit} büyü seçebilirsin.`;
     if(message&&showAlert)alert(message);
     return !message;
@@ -237,7 +237,7 @@
   function v53SpellPicker(character){
     const options=prSpellOptions(character),chosen=new Set((character.preparedSpells||[]).flatMap(row=>typeof row==='string'?[spellKey(row)]:[String(row.id||''),spellKey(row.name)])),cantripLimit=v53CantripLimit(character),limit=v53SpellLimit(character),mode=v53CastingConfig(character)?.mode||'prepared',selected=options.filter(row=>chosen.has(row.id)||chosen.has(spellKey(row.name))),cantripCount=selected.filter(row=>row.spellLevel===0).length,spellCount=selected.filter(row=>row.spellLevel>0&&!(character.className==='Warlock'&&row.spellLevel>5)).length,automatic=v53SpellRows(character).filter(row=>v53AutomaticSpellNames(character).has(spellKey(row.name)));
     const modeLabel={prepared:'hazırlanan',known:'bilinen',pact:'bilinen pact',spellbook:'hazırlanan (spellbook)'}[mode]||mode;
-    return `<div class="v53-spell-head"><div><h3>Tam Büyü & Cantrip Seçimi</h3><p>2014 SRD kataloğundan class, subclass ve açılmış spell seviyene göre süzülür.</p></div><div class="v53-spell-count"><span>Cantrip <b id="v53CantripCounter">${cantripCount}/${cantripLimit}</b></span><span>${modeLabel} <b id="prSpellCounter">${spellCount}/${limit}</b></span></div></div><div class="v53-slot-summary">${esc(v53SlotSummary(character)+v53SpellAccessNote(character))}${automatic.length?` • ${automatic.length} subclass/domain büyüsü otomatik, sınıra sayılmaz`:''}</div>${automatic.length?`<details class="v53-auto-spells"><summary>Daima bilinen/hazırlanmış büyüler (${automatic.length})</summary><p>${automatic.map(row=>esc(row.nameTr||row.name)).join(' • ')}</p></details>`:''}<div class="v53-spell-tools"><input id="v53SpellSearch" class="input" placeholder="Büyü adı, okul, seviye ara…"><select id="v53SpellLevel"><option value="">Bütün seviyeler</option><option value="0">Cantrip</option>${Array.from({length:v53MaxSpellLevel(character)},(_,index)=>`<option value="${index+1}">${index+1}. seviye</option>`).join('')}</select><select id="v53SpellSchool"><option value="">Bütün okullar</option>${[...new Set(options.map(row=>row.schoolTr))].sort().map(row=>`<option>${esc(row)}</option>`).join('')}</select></div><div class="pr-spell-picker v53-spell-picker">${options.map(row=>`<label data-v53-spell-row data-level="${row.spellLevel}" data-school="${esc(row.schoolTr)}" data-search="${esc(`${row.name} ${row.nameTr} ${row.school} ${row.schoolTr}`.toLocaleLowerCase('tr'))}"><input type="checkbox" data-pr-spell="${row.id}" ${chosen.has(row.id)||chosen.has(spellKey(row.name))?'checked':''}><span><b>${esc(row.nameTr)} <small>${esc(row.name)}</small></b><small>${row.spellLevel===0?'Cantrip':row.spellLevel+'. seviye'} • ${esc(row.note)}${row.concentration?' • Concentration':''}${row.ritual?' • Ritual':''}</small></span></label>`).join('')}</div>`;
+    return `<div class="v53-spell-head"><div><h3>Tam Büyü & Cantrip Seçimi</h3><p>Bilinen büyüler seviye alınca, hazırlananlar uzun dinlenmede değişir. DM tek seferlik izin verebilir.</p></div><div class="v53-spell-count"><span>Cantrip <b id="v53CantripCounter">${cantripCount}/${cantripLimit}</b></span><span>${modeLabel} <b id="prSpellCounter">${spellCount}/${limit}</b></span></div></div><div class="v53-slot-summary">${esc(v53SlotSummary(character)+v53SpellAccessNote(character))}${automatic.length?` • ${automatic.length} subclass/domain büyüsü otomatik, sınıra sayılmaz`:''}</div>${automatic.length?`<details class="v53-auto-spells"><summary>Daima bilinen/hazırlanmış büyüler (${automatic.length})</summary><p>${automatic.map(row=>esc(row.nameTr||row.name)).join(' • ')}</p></details>`:''}<div class="v53-spell-tools"><input id="v53SpellSearch" class="input" placeholder="Büyü adı, okul, seviye ara…"><select id="v53SpellLevel"><option value="">Bütün seviyeler</option><option value="0">Cantrip</option>${Array.from({length:v53MaxSpellLevel(character)},(_,index)=>`<option value="${index+1}">${index+1}. seviye</option>`).join('')}</select><select id="v53SpellSchool"><option value="">Bütün okullar</option>${[...new Set(options.map(row=>row.schoolTr))].sort().map(row=>`<option>${esc(row)}</option>`).join('')}</select></div><div class="pr-spell-picker v53-spell-picker">${options.map(row=>`<label data-v53-spell-row data-level="${row.spellLevel}" data-school="${esc(row.schoolTr)}" data-search="${esc(`${row.name} ${row.nameTr} ${row.school} ${row.schoolTr}`.toLocaleLowerCase('tr'))}"><input type="checkbox" data-pr-spell="${row.id}" ${chosen.has(row.id)||chosen.has(spellKey(row.name))?'checked':''}><span><b>${esc(row.nameTr)} <small>${esc(row.name)}</small></b><small>${row.spellLevel===0?'Cantrip':row.spellLevel+'. seviye'} • ${esc(row.note)}${row.concentration?' • Concentration':''}${row.ritual?' • Ritual':''}</small></span></label>`).join('')}</div>`;
   }
 
   const prChoicePanelBase=prChoicePanel;
@@ -246,7 +246,7 @@
     const subclassArea=character.subclass?`<div class="pr-locked-choice"><span>Subclass</span><b>${esc(character.subclass)}</b><small>Seçim mühürlendi; yalnız DM değiştirebilir.</small></div>`:character.className==='Cleric'?'<p class="notice">Cleric domaini yukarıdaki tanrı → uygun domain akışından seçilir; tanrı adı tek başına mekanik buff vermez.</p>':character.level<unlock?`<p class="notice">${esc(character.className)} subclass seçimi ${unlock}. seviyede açılır.</p>`:`<label>Subclass — tek seçim<select id="prPlayerSubclass"><option value="">Seç</option>${(cl?.subs||[]).map(row=>`<option>${esc(row)}</option>`).join('')}</select><small>Kaydedilince kilitlenir.</small></label>`;
     const canSaveSubclass=!character.subclass&&character.level>=unlock&&!(character.className==='Cleric');
     const canSaveSpells=!!v53CastingConfig(character)&&(character.className!=='Cleric'||!!character.subclass);
-    return `${prefix}<section class="pr-choice card v53-choice"><div class="v53-choice-title"><div><small>v53 • 2014 LEGACY</small><h2>Karakter Seçimlerim</h2></div><span>319 büyülük kaynak bağlı katalog</span></div><div class="pr-locked-choice"><span>Alt tür / miras</span><b>${esc(character.subspecies||'Alt tür yok')}</b><small>Tür ve alt tür buffları stat hesabına birlikte uygulanır.</small></div>${subclassArea}${v53CastingConfig(character)?v53SpellPicker(character):''}${canSaveSubclass||canSaveSpells?`<button id="prSavePlayerChoices" class="primary" data-limit="${v53SpellLimit(character)}">Seçimlerimi Kaydet</button>`:''}</section>`;
+    return `${prefix}<section class="pr-choice card v53-choice"><div class="v53-choice-title"><div><small>v53 • 2014 LEGACY</small><h2>Karakter Seçimlerim</h2></div><span>344 büyülük kaynak bağlı katalog</span></div><div class="pr-locked-choice"><span>Alt tür / miras</span><b>${esc(character.subspecies||'Alt tür yok')}</b><small>Tür ve alt tür buffları stat hesabına birlikte uygulanır.</small></div>${subclassArea}${v53CastingConfig(character)?v53SpellPicker(character):''}${canSaveSubclass||canSaveSpells?`<button id="prSavePlayerChoices" class="primary" data-limit="${v53SpellLimit(character)}">Seçimlerimi Kaydet</button>`:''}</section>`;
   };
 
   function v53ResourceCards(character){
@@ -342,7 +342,12 @@
     event.preventDefault();event.stopImmediatePropagation();const character=myChar();if(!character)return;
     const options=prSpellOptions(character),selected=[...document.querySelectorAll('[data-pr-spell]:checked')].map(input=>options.find(row=>row.id===input.dataset.prSpell)).filter(Boolean);if(!v53ValidateSpellSelection(character,selected,true))return;
     const newSubclass=character.subclass||$('#prPlayerSubclass')?.value||'',unlock=prSubclassLevel(character.className);if(character.level>=unlock&&!character.subclass&&!newSubclass&&character.className!=='Cleric')return alert('Önce subclass seç. Bu seçim kaydedilince kilitlenecek.');
-    const spells=selected.map(row=>({id:row.id,name:row.name,nameTr:row.nameTr,spellLevel:row.spellLevel,note:row.note}));button.disabled=true;button.textContent='Büyü ve seçimler kaydediliyor…';
+    const spells=selected.map(row=>({id:row.id,name:row.name,nameTr:row.nameTr,spellLevel:row.spellLevel,note:row.note }));
+    for(const raw of character.preparedSpells||[]){
+      const old=typeof raw==='string'?raw:raw?.name||raw?.id;
+      if(!options.some(row=>row.id===raw?.id||spellKey(row.name)===spellKey(old)))spells.push(raw);
+    }
+    button.disabled=true;button.textContent='Büyü ve seçimler kaydediliyor…';
     const {error}=await db.rpc('character_choices_set',{p_user:auth.id,p_campaign:current.id,p_subclass:newSubclass,p_subspecies:character.subspecies||'',p_spells:spells});if(error){button.disabled=false;button.textContent='Seçimlerimi Kaydet';return alert(error.message)}window.kadimUiState?.clearWithin($('#view'));await syncFromServer(true);toast('Cantrip, büyü ve subclass seçimleri kaydedildi');
   },true);
 
@@ -360,6 +365,6 @@
   window.v53RefreshAbilityBuilder=v53RefreshAbilityBuilder;
   window.v53ClassPanel=v53ClassPanel;
   window.v53Audit={species:Object.keys(V53_SPECIES).length,subspecies:Object.values(V53_SPECIES).reduce((sum,row)=>sum+Object.keys(row.subs||{}).length,0),classes:Object.keys(V53_CLASSES).length,subclasses:Object.values(V53_SUBCLASS_FEATURES).reduce((sum,row)=>sum+Object.keys(row).length,0)+(window.V52_CLERIC_DOMAINS?Object.keys(V52_CLERIC_DOMAINS).length:14),spells:(window.V47_SPELLS||[]).length};
-  if(typeof V27_PAGE_HELP!=='undefined')V27_PAGE_HELP.skills='2014 legacy class/subclass özellikleri, tür + alt tür stat buffları, 319 büyülük cantrip/spell seçimi ve gerçek seviye kaynaklarını yönet.';
+  if(typeof V27_PAGE_HELP!=='undefined')V27_PAGE_HELP.skills='2014 legacy class/subclass özellikleri, tür + alt tür stat buffları, 344 büyülük cantrip/spell seçimi ve gerçek seviye kaynaklarını yönet.';
   queueMicrotask(()=>{if(current){prEnsure();render();queueMicrotask(()=>v53RefreshAbilityBuilder(true))}});
 })();

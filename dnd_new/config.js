@@ -52,7 +52,7 @@ window.DM_CONFIG = {
 ].forEach(href => {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = href + '?v=85.3';
+  link.href = href + '?v=85.4';
   document.head.appendChild(link);
 });
 
@@ -90,6 +90,7 @@ window.addEventListener('load', () => {
     'v51-data.js',
     'v52-data.js',
     'v53-data.js',
+    'v854-spells.js',
     'v44-data.js',
     'v44.js',
     'v45.js',
@@ -121,12 +122,13 @@ window.addEventListener('load', () => {
     'v80.js',
     'v81-core.js',
     'v81.js',
+    'v854-combat.js',
     'v83-core.js',
     'v83.js'
   ]) {
     let s = document.createElement('script');
     s.async = false;
-    s.src = src + '?v=85.3';
+    s.src = src + '?v=85.4';
     document.body.appendChild(s);
   }
 });

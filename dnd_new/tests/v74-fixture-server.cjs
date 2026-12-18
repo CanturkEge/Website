@@ -1,7 +1,7 @@
 /* Isolated manual/browser fixture: localhost, synthetic data and production assets/SQL. */
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {createFixture,ids}=require('./v74-db-fixture.cjs');const root=path.resolve(__dirname,'..');
-(async()=>{const f=await createFixture();await require('./v853-fixture.cjs')(f.db);
+(async()=>{const f=await createFixture();await require('./v854-fixture.cjs')(f.db);
  const view=async user=>(await f.db.query('select state from kadim_moderation_v85.campaign_load_v2($1,$2)',[user,ids.campaign])).rows[0].state;
  const members=[{userId:ids.dm,name:'Dungeon Master',role:'dm'},{userId:ids.player,name:'Oğuzhan',role:'player'},{userId:ids.other,name:'Ayla',role:'player'}];
  async function rpc(name,args,role){

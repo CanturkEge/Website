@@ -19,7 +19,11 @@ function sessionDice(){queueMicrotask(()=>prLoadDice());return `<div class="sess
 dmPages.dice=sessionDice;playerPages.dice=sessionDice;
 let sessionSelectedDie='20';
 async function sessionRecordRoll(formula,values,bonus,total){let name=myChar()?.name||auth?.name||'Bilinmeyen',out=$('#sessionRollout');if(out)out.innerHTML=`<b>${total}</b><small>${formula} → [${values.join(', ')}]</small>`;let {error}=await db.rpc('dice_roll_add',{p_user:auth.id,p_campaign:current.id,p_roller_name:name,p_formula:formula,p_rolls:values,p_bonus:bonus,p_total:total});if(error)return alert(error.message);prDiceCampaign=null;await prLoadDice(true)}
-function sessionRoll(mode='normal',count=null,sides=null,bonus=null){count=Math.max(1,Math.min(20,count??+($('#sessionDiceCount')?.value||1)));bonus=bonus??+($('#sessionDiceBonus')?.value||0);sides=sides??sessionSelectedDie;if(mode==='adv'||mode==='dis'){let v=[1+Math.floor(Math.random()*20),1+Math.floor(Math.random()*20)],picked=mode==='adv'?Math.max(...v):Math.min(...v);return sessionRecordRoll(`${mode==='adv'?'Avantaj':'Dezavantaj'} 2d20${bonus?prSigned(bonus):''}`,v,bonus,picked+bonus)}let vals=Array.from({length:count},()=>sides==='F'?Math.floor(Math.random()*3)-1:1+Math.floor(Math.random()*(+sides))),total=vals.reduce((a,b)=>a+b,0)+bonus;return sessionRecordRoll(`${count}d${sides}${bonus?prSigned(bonus):''}`,vals,bonus,total)}
+function sessionRoll(mode='normal',count=null,sides=null,bonus=null){count=Math.max(1,Math.min(20,count??+($('#sessionDiceCount')?.value||1)));bonus=bonus??+($('#sessionDiceBonus')?.value||0);sides=sides??sessionSelectedDie;
+ const lucky=current?.role==='player'&&typeof myChar==='function'&&myChar()?.species==='Halfling'&&/Saving Throw|saldırı|Menzilli|Initiative|\(/.test($('#v25Skill')?.value||'');
+ let rerolled=false;
+ const die=faces=>{const n=1+Math.floor(Math.random()*faces);if(n===1&&faces===20&&lucky&&!rerolled){rerolled=true;return 1+Math.floor(Math.random()*20)}return n};
+ if(mode==='adv'||mode==='dis'){let v=[die(20),die(20)],picked=mode==='adv'?Math.max(...v):Math.min(...v);return sessionRecordRoll(`${mode==='adv'?'Avantaj':'Dezavantaj'} 2d20${bonus?prSigned(bonus):''}`,v,bonus,picked+bonus)}let vals=Array.from({length:count},()=>sides==='F'?Math.floor(Math.random()*3)-1:die(+sides)),total=vals.reduce((a,b)=>a+b,0)+bonus;return sessionRecordRoll(`${count}d${sides}${bonus?prSigned(bonus):''}`,vals,bonus,total)}
 
 function sessionMessageRows(){return sessionMessages.map(m=>`<article class="${m.sender_id===auth.id?'mine':''} ${m.recipient_id?'private':''}"><small>${esc(m.sender_name)}${m.recipient_id?' → '+esc(m.recipient_name):' → Herkes'} • ${new Date(m.created_at).toLocaleString('tr-TR')}</small><p>${esc(m.body)}</p></article>`).join('')||'<div class="empty">Henüz mesaj yok.</div>'}
 function sessionRefreshMessageFeed(){let feed=document.querySelector('.chat-feed');if(!feed)return render();let update=()=>feed.innerHTML=sessionMessageRows();if(window.kadimUiState)return window.kadimUiState.safeUpdate(feed,update);return update()}
@@ -43,12 +47,18 @@ document.addEventListener('click',async e=>{let b=e.target.closest('button');if(
    if(c.className==='Wizard'){
      c.resources={...c.resources,v82_prepare_ready:1};
      delete c.resources.v74_recovery;delete c.resources.v82_arcane_recovery_ready;
-   }else c.resources={};
+   }else c.resources={v854_prepare:1,...(c.resources?.v854_set?{v854_set:1}:{}),...(c.resources?.v854_level?{v854_level:c.resources.v854_level}:{})};
+   for(const key of ['v854_breath','v854_endurance','v854_spell1','v854_spell2'])delete c.resources[key];
+   c.resources.v854_rest=uid();
    window.v31SyncEncounterFromCharacter?.(c,{hp:true,effects:true})}
    save();
    if(!await window.flushSave?.()||current!==room)return toast('Dinlenme kaydı onaylanamadı; bildirim gönderilmedi.',true);
    await db.rpc('campaign_notification_emit',{p_user:auth.id,p_campaign:current.id,p_target:null,p_title:'Long Rest tamamlandı',p_body:'HP ve dinlenme kaynakları yenilendi; geçici savaş efektleri temizlendi.'});if(current===room)render()}finally{b.disabled=false}}
- if(b.id==='sessionStartCombat'){if(!state.encounter.length)return alert('Önce savaş alanına karakter veya yaratık ekle.');state.encounter.forEach(x=>{if(!+x.init)x.init=1+Math.floor(Math.random()*20);x.turn=false});state.encounter.sort((a,z)=>z.init-a.init);state.encounter[0].turn=true;state.encounterRound=1;state.encounterActive=true;save();render()}
+ if(b.id==='sessionStartCombat'){if(!state.encounter.length)return alert('Önce savaş alanına karakter veya yaratık ekle.');state.encounter.forEach(x=>{if(!+x.init&&!x.initManual){
+   const hero=x.characterId&&state.characters.find(c=>c.id===x.characterId);
+   const mod=hero&&typeof v25SkillBonus==='function'?v25SkillBonus(hero,'Initiative (İnisiyatif)'):Number(x.initiativeBonus??(x.stats?.DEX!=null?Math.floor((x.stats.DEX-10)/2):0))||0;
+   x.init=1+Math.floor(Math.random()*20)+mod;
+  }x.turn=false});state.encounter.sort((a,z)=>z.init-a.init);state.encounter[0].turn=true;state.encounterRound=1;state.encounterActive=true;state.battleMap??={};state.battleMap.combatId=uid();save();render()}
  if(b.id==='clearEncounter'){state.encounterActive=false;state.encounterRound=1}
  if(b.id==='sessionNextCombat'){if(!state.encounter.length)return;let i=state.encounter.findIndex(x=>x.turn);state.encounter.forEach(x=>x.turn=false);let next=(i+1+state.encounter.length)%state.encounter.length;if(i>=0&&next===0)state.encounterRound=(state.encounterRound||1)+1;state.encounter[next].turn=true;state.encounterActive=true;save();render()}
  if(b.id==='sessionEndCombat'){if(!confirm('Aktif savaş sona ersin mi? Savaşçılar listede kalır.'))return;state.encounter.forEach(x=>x.turn=false);state.encounterActive=false;state.encounterRound=1;save();render()}

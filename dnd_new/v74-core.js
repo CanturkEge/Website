@@ -15,10 +15,15 @@
     if(c.className==='Rogue'&&c.subclass==='Arcane Trickster'&&lv>=3)names.add(key('Mage Hand'));
     if(c.className==='Cleric'){
       const domains=Object.values(root.V52_CLERIC_DOMAINS||{}),d=domains.find(d=>d.id===c.subclass||d.name===c.subclass||key(d.id)===key(c.subclass));
-      for(const r of d?.spells||[])if(lv>=r[0]){names.add(key(r[1]));names.add(key(r[2]));}
+      for(const r of d?.spells||[])if(lv>=r[0]){for(const n of r.slice(1))names.add(key(root.v854Alias?.(n)||n));}
     }
-    if(cfg&&(['Paladin','Ranger','Artificer'].includes(c.className)||c.className==='Sorcerer'&&['Aberrant Mind','Clockwork Soul'].includes(c.subclass)))
+    if(root.v854Grants)for(const name of root.v854Grants(c))names.add(key(name));
+    else if(cfg&&(['Paladin','Ranger','Artificer'].includes(c.className)||c.className==='Sorcerer'&&['Aberrant Mind','Clockwork Soul'].includes(c.subclass)))
       for(const s of root.V47_SPELLS||[])if(s.level>0&&s.level<=max&&(s.subclasses||[]).includes(c.subclass))names.add(key(s.name));
+    if(c.species==='Elf'&&c.subspecies==='High Elf'&&c.ancestryCantrip){
+      const spell=root.V47_SPELLS?.find(s=>s.id===c.ancestryCantrip&&s.level===0&&s.classes.includes('Wizard'));
+      if(spell)names.add(key(spell.name));
+    }
     return [...names];
   }
   function spells(c){

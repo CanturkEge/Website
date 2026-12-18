@@ -10,8 +10,15 @@
  const learnedAllowance=character=>6+Math.max(0,level(character)-1)*2;
  const wizardCatalog=catalog=>(catalog||[]).filter(spell=>(spell.classes||[]).includes('Wizard'));
  function resolve(catalog,value){
-  const wanted=key(typeof value==='string'?value:value?.id||value?.sourceId||value?.name);
-  return wizardCatalog(catalog).find(spell=>key(spell.id)===wanted||key(spell.name)===wanted)||null;
+  const list=wizardCatalog(catalog);
+  const refs=typeof value==='string'?[value]:Array.isArray(value)?[value[1]]:[value?.sourceId,value?.id,value?.name,value?.spellName];
+  for(const ref of refs){
+   const wanted=key(ref);
+   if(!wanted)continue;
+   const hit=list.find(s=>key(s.id)===wanted||key(s.name)===wanted);
+   if(hit)return hit;
+  }
+  return null;
  }
  function entry(spell,source='level',addedAt=''){
   return {id:'v47-'+spell.id,sourceId:spell.id,name:spell.name,nameTr:spell.nameTr||spell.name,spellLevel:Number(spell.level)||0,school:spell.school||'',ritual:!!spell.ritual,source:['level','copied','legacy'].includes(source)?source:'legacy',addedAt:addedAt||''};

@@ -1,5 +1,12 @@
 # Kadim Masa Defteri — Kurulum
 
+## v85.4 — Büyü, tür ve savaş kuralları (3.12.4)
+
+- Wizard kayıtları eski ve yeni kimliklerle okunur; bilinmeyen kayıt sessizce atılmaz. Ritüel, dinlenme, hazırlık ve kaynak süreleri aynı akışa bağlandı.
+- Tur hakları ve sınırlı tür özellikleri sunucuda izlenir. DM seçilen hedefin sonucunu bir kez uygular; isabet, kurtarma ve hasar yardımı vardır. Üç elmas paketi tüketilir, özel malzeme ve alanlar DM ile çözülür.
+- 25 büyü ve alt sınıf hakları eklendi. Türden gelen beceri ve feat, saldırı ve inisiyatif bonusları, zırhsız AC, geçici can ve harita yolu düzeltildi.
+- Önce supabase/migrations/20261217212500_kadim_combat_rules_854.sql uygulanır. Açık sekmeleri yenileyin.
+
 ## v85.3 — Kayıt ve oyun ekranı düzeltmeleri (3.12.3)
 
 - İki DM aynı anda kaydederken silinen karakter veya taşınan eşya geri gelmez. XP işlemleri kimlikleriyle birleştirilir; geç gelen yanıtlar açık sayfayı ve yeni değişiklikleri korur.

@@ -311,7 +311,8 @@ Object.assign(V25_ARMOR,{
 
 prLevelBonus=function(c){
   v30Build(c);
-  let remaining=Math.max(0,v30AsiCount(c)*2-(c.feats||[]).length*2),out=Object.fromEntries(PR_ABILITIES.map(k=>[k,0]));
+  const freeFeat=c.species==='Human'&&c.subspecies==='Versatile Human'?1:0;
+  let remaining=Math.max(0,v30AsiCount(c)*2-Math.max(0,(c.feats||[]).length-freeFeat)*2),out=Object.fromEntries(PR_ABILITIES.map(k=>[k,0]));
   for(let key of PR_ABILITIES){let requested=Math.max(0,Math.trunc(+c.asiAllocations?.[key]||0)),applied=Math.min(requested,remaining);out[key]=applied;remaining-=applied}
   return out;
 };

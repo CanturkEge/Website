@@ -1,6 +1,6 @@
 # Kadim Masa Defteri — Proje İndeksi
 
-Güncel sürüm: **v85.3 / uygulama v3.12.3 / Build 85.3**
+Güncel sürüm: **v85.4 / uygulama v3.12.4 / Build 85.4**
 Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sırası `config.js` içinden yönetilir.
 
 ## Hızlı kullanım
@@ -17,7 +17,7 @@ Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sıras
 | Eski sol menü, üs, gelişmiş görev/karşılaşma, tuzak, fraksiyon, dünya olayı, pet, suç/kanun, ilahi kayıt veya defter | `v83.js`, `v83-core.js`, `v83.css` | güvenli ve role göre filtreli kayıt için `v83-update.sql`, eski v80 verisi için `v80.js` |
 | Karakter oluşturma/stat/species/class | `v53.js`, hedef kayıt için `v53-data.js` | `v30.js`, `v31.js`, `v53-update.sql` |
 | XP, seviye göstergesi ve DM ilerleme yönetimi | `v78.js`, `v78-core.js`, `v78.css` | `progression.js`, güvenli kampanya kaydı için `v31.js` |
-| Büyü hazırlama veya büyü kuralı | `v53.js`, Wizard kitabı için `v81-core.js` + `v81.js`, hedef büyü için `v47-data.js` | `v47.js`, `v52.js`, Wizard temel RPC'leri için `v81-update.sql`, dinlenme/izin kilitleri için `v82-update.sql` |
+| Büyü hazırlama veya büyü kuralı | `v53.js`, Wizard kitabı için `v81-core.js` + `v81.js`, hedef büyü için `v47-data.js` + `v854-spells.js` | `v47.js`, `v52.js`, Wizard temel RPC'leri için `v81-update.sql`, dinlenme/izin kilitleri için `v82-update.sql` |
 | Cleric/tanrı/domain | `v52.js`, hedef tanrı/domain için `v52-data.js` | `v49-data.js`, `v52-update.sql` |
 | Envanter/kuşanma/aktarım | `inventory-actions.js`, `v45.js`, `v46.js`; NPC transferi için `v66.js` | `v31.js`, `inventory-update.sql`, `v66-update.sql`, eski odak uyumluluğu için `v67-update.sql` |
 | Market/loot/eşya kataloğu | hedef veri ve ganimet dengesi için `v44-data.js`, `v48-data.js`, caster eşyaları için `v63-data.js`, temizlik/class eşya/arcane market için `v64-data.js`, tekil emanetler için `v65-data.js`, odak/materyal için `v66-data.js` | `v34.js`, `v44.js`, ganimet dengesi testi için `tests/v79-loot-balance.test.cjs`, `v64.js`, `v65.js`, sepet/çok turlu teklif için `v66.js`, `v66-update.sql`, `v68-update.sql`, `v69-update.sql`, sessiz bildirim/geçmiş için `v70-update.sql`; büyü bonusu için `v63.js`; Kesem para merkezi için `expansion.js`, `v27.js`, `v61-update.sql` |
@@ -27,6 +27,7 @@ Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sıras
 | Yol/binek/seyahat | `v38.js`, `v38-data.js` | `v34-data.js` |
 | Kampanya yedeği alma / içe aktarma | `v76.js`, `v76-core.js`, `v76.css`, `index.html` | güvenli kayıt için `v31.js` ve v853 migration |
 | İlişkiler ve ayrıntılı parti statları | `v75.js`, `v75-core.js`, `v75.css` | kampanya state birleştirmesi için `v31.js`; yeni SQL gerekmez |
+| Tur hakları, tür kaynakları, hedef doğrulama ve sonuçlar | `v854-combat.js`, `v854-spells.js` | `supabase/migrations/20261217212500_kadim_combat_rules_854.sql`, `tests/v854-rules.test.cjs` |
 | Savaş büyüleri, kaynaklar, etkiler, DM zar isteği | `v74-combat.js`, `v74-core.js`, `v74.css` | `v74.js`, `v74-update.sql`, `tests/v74-database.test.cjs` |
 | Belgeler, topluluk itibarı, dinlenme faaliyetleri | `v74.js`, `v74.css` | `v74-update.sql`, `RELEASE_V74.md` |
 | Taktik savaş | `v38-battle.js`, `v38.css` | encounter state'i için `app.js`, `v31.js`; oyuncu hareketi için `v60-update.sql` |
@@ -63,7 +64,7 @@ Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sıras
 
 | Sistem | Veri | Mantık / arayüz |
 |---|---|---|
-| 319 kayıtlık 2014 SRD büyü kataloğu | `v47-data.js` | `v47.js`, `v47.css`; karakter seçimi için `v53.js`; Wizard kitap/hazırlık/ritüel akışı için `v81-core.js`, `v81.js`, `v81.css` |
+| 319 temel + 25 ek büyü | `v47-data.js`, `v854-spells.js` | `v47.js`, `v47.css`; karakter seçimi için `v53.js`; Wizard kitap/hazırlık/ritüel akışı için `v81-core.js`, `v81.js`, `v81.css` |
 | Eşya/loot ana veri kümeleri | `v34-data.js`, `v36-data.js`, `v44-data.js`, `v48-data.js`, `v63-data.js`, `v64-data.js`, `v65-data.js` | `v34.js`, `v44.js`, `v63.js`, `v64.js`, `v65.js` |
 | Kuşanma, slotlar, sürekli bonuslar | — | `inventory-actions.js`, `v31.js`, `v45.js`, `v46.js` |
 | Envanter görünümü ve karakter föyü | — | `v46.js`, `v46.css` |
@@ -101,7 +102,7 @@ Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sıras
 
 - Class/species/stat/ability: önce `v53-data.js` + `v53.js`.
 - Skill/proficiency/ASI/feat: önce `v30.js`.
-- Spell içeriği: önce `v47-data.js`; karaktere erişim/seçim kuralı: `v53.js`; Wizard spellbook/hazırlık/ritüel kuralı: `v81-core.js` + `v81.js`.
+- Spell içeriği: önce `v47-data.js` + `v854-spells.js`; karaktere erişim/seçim kuralı: `v53.js`; Wizard spellbook/hazırlık/ritüel kuralı: `v81-core.js` + `v81.js`.
 - Cleric/deity/domain: `v52-data.js` + `v52.js`.
 - Item/loot: ilgili veri dosyası + `v44.js`; ekipman bonusuysa `v45.js`/`v46.js`.
 - Combat map: `v38-battle.js`; quest: `v50-data.js`/`v50.js`.

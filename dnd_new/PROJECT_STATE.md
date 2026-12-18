@@ -1,12 +1,15 @@
 # Proje Durumu
 
-Son doğrulama: **2026-12-17**
+Son doğrulama: **2026-12-18**
 Referans branch: `main`
 Profesyonel baseline: `0ed6a2a` (`chore(website): establish professional baseline v2.5.0`)
 
 ## Aktif durum
 
-- Bu kaynak: **3.12.3 / v85.3 / Build 85.3**; kayıt bütünlüğü ve oyun ekranı düzeltmeleri.
+- 85.4: v854-spells.js temel kataloğa 25 kayıt ve alt sınıf hakları ekler. v854-combat.js, v74 savaş araçlarının oyuncu / DM kontrollerini sağlar. Tur hakları ve hedef sonuçları campaign_tools_v74 içinde tutulur.
+- 85.3 sonrasında supabase/migrations/20261217212500_kadim_combat_rules_854.sql gerekir. Kayıtları topluca değiştirmez. Eski işlev metni uyuşmazsa durur. Kural eşleşmeleri ve eski kayıtlar tests/v854-rules.test.cjs ile sınanır.
+
+- Bu kaynak: **3.12.4 / v85.4 / Build 85.4**; kayıt bütünlüğü ve oyun ekranı düzeltmeleri.
 - `supabase/migrations/20261217202428_kadim_save_integrity_v853.sql`: v88 sonrasında uygulanır. Yalnız işlev tanımları değişir; veri taşıma, silme, dönüştürme veya yeni tablo yok. Önce ve sonra kampanya state, üyelik sayıları, cüzdan, sistem ve defter içerik özetleri karşılaştırılır.
 - `v31.js` düzenlemeleri sıraya alır, değişen kökleri gönderir ve yanıt sırasında yapılan düzenlemeleri korur. Silinen kimlikler geri dönmez. XP işlemi kimliği aynıysa ödül tekrarlanmaz. Geri yükleme ancak önizlenen kayıt hâlâ güncelse yapılır.
 - `v83.js` yalnız değişen grupları önceki sunucu değerleriyle gönderir. Aynı gruba çakışan yazılar reddedilir. Eski sekmeleri yenilemek gerekir. `tests/v853-integrity.test.cjs` bu sözleşmeleri izole veride sınar.

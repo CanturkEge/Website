@@ -17,7 +17,7 @@
  const money=cp=>`${(Number(cp||0)/100).toLocaleString('tr-TR',{maximumFractionDigits:2})} GP`;
  const empty=text=>`<p class="v74-empty">${h(text)}</p>`;
  const find=(bucket,id)=>(A.data[bucket]||[]).find(x=>x.id===id);
- const modalForm=(title,body,action,id='')=>modal(title,`<div class="v74 v74-form" data-v74-form="${action}" data-entity-id="${h(id||'new-'+action)}">${body}<p class="v74-error" data-v74-form-error role="alert"></p><div class="v74-actions">${btn(action,({cast:'Büyüyü kullan',resource:'Kaynağı harca',ability:'Kullanımı kaydet',roll_request:'Atış isteğini gönder',downtime_request:'DM’ye gönder',downtime_review:'Kararı kaydet',downtime_progress:'Günleri ilerlet',handout_save:'Belgeyi kaydet',faction_save:'Topluluğu kaydet',effect_add:'Etkiyi ekle'}[action]||'Kaydet'),id,'primary')}${btn('close','Vazgeç')}</div></div>`);
+ const modalForm=(title,body,action,id='')=>modal(title,`<div class="v74 v74-form" data-v74-form="${action}" data-entity-id="${h(id||'new-'+action)}">${body}<p class="v74-error" data-v74-form-error role="alert"></p><div class="v74-actions">${btn(action,({resolve:'Sonucu uygula',cast:'Büyüyü kullan',resource:'Kaynağı harca',ability:'Kullanımı kaydet',roll_request:'Atış isteğini gönder',downtime_request:'DM’ye gönder',downtime_review:'Kararı kaydet',downtime_progress:'Günleri ilerlet',handout_save:'Belgeyi kaydet',faction_save:'Topluluğu kaydet',effect_add:'Etkiyi ekle'}[action]||'Kaydet'),id,'primary')}${btn('close','Vazgeç')}</div></div>`);
  A.errorHtml=()=>A.error?`<div class="v74-error" role="status">${h(A.error)} ${btn('reload','Yeniden dene')}</div>`:'';
  A.refresh=()=>{
   if(!current)return;
@@ -52,7 +52,7 @@
    if(scope()!==k)return false;
    A.request++;A.loading=false;A.data=data||{};A.loaded=k;A.error='';
    window.kadimUiState?.finishCommit(token);
-   if(['cast','resource','rest','downtime_complete'].includes(action)&&typeof syncFromServer==='function'){try{await syncFromServer(false);}catch(_){A.error='İşlem kaydedildi. Karakter görünümünü yenilemek için Yeniden dene’ye bas.';}}
+   if(['cast','resource','rest','downtime_complete','permit','resolve','ancestry','trait'].includes(action)&&typeof syncFromServer==='function'){try{await syncFromServer(false);}catch(_){A.error='İşlem kaydedildi. Karakter görünümünü yenilemek için Yeniden dene’ye bas.';}}
    // A fresh read includes concentration checks produced by a legacy HP/turn save.
    if(scope()!==k)return false;
    if(form?.isConnected&&document.querySelector('#modal')?.open)document.querySelector('#modal').close();

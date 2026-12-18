@@ -14,13 +14,13 @@ function fixture(){
 
 test('patch notes hero derives its version, build and summary from the latest release',()=>{
   const html=fixture().dmPages.patchnotes();
-  assert.match(html,/<h2>v3\.12\.3 • Build 85\.3<\/h2>/);
-  assert.match(html,/Eşzamanlı kayıtlar, yedekler ve DM notları/);
-  assert.match(html,/v0\.1\.0–v3\.12\.3/);
+  assert.match(html,/<h2>v3\.12\.4 • Build 85\.4<\/h2>/);
+  assert.match(html,/Tur hakları, hedef sonuçları ve tür özellikleri/);
+  assert.match(html,/v0\.1\.0–v3\.12\.4/);
 });
 
 test('latest release card is opened by default instead of a hard-coded older release',()=>{
   const html=fixture().playerPages.patchnotes();
-  assert.match(html,/<details class="v37-release current" open><summary><span class="v37-version">v3\.12\.3<\/span>/);
+  assert.match(html,/<details class="v37-release current" open><summary><span class="v37-version">v3\.12\.4<\/span>/);
   assert.doesNotMatch(html,/<details class="v37-release current" open><summary><span class="v37-version">v3\.8\.1<\/span>/);
 });

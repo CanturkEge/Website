@@ -9,6 +9,17 @@
 
   function v43SpellObject(raw){
     if(raw==null)return null;
+    const refs=typeof raw==='string'?[raw]:Array.isArray(raw)?[raw[1]]:[raw.sourceId,raw.id,raw.name,raw.spellName];
+    if(!v43SpellObject.byKey&&window.V47_SPELLS?.length){
+      v43SpellObject.byKey=new Map();
+      for(const s of window.V47_SPELLS)for(const k of [s.id,'v47-'+s.id,s.name])v43SpellObject.byKey.set(k.toLowerCase(),s);
+    }
+    const legacy=refs.map(v43CanonicalSpell).find(Boolean);
+    if(legacy)refs.push(legacy.name);
+    for(const ref of refs){
+      const s=v43SpellObject.byKey?.get(v43SpellText(ref).toLowerCase());
+      if(s)return {...(typeof raw==='object'&&!Array.isArray(raw)?raw:{}),id:'v47-'+s.id,sourceId:s.id,name:s.name,spellLevel:s.level,requiredLevel:1};
+    }
     if(typeof raw==='string'){
       let name=v43SpellText(raw),canonical=v43CanonicalSpell(name);
       return canonical?{...canonical}:name?{id:'',name,spellLevel:1,requiredLevel:1,note:'Eski büyü kaydı; ayrıntısı hazır kütüphanede bulunamadı.'}:null;
@@ -44,7 +55,8 @@
     for(let raw of source){
       let spell=v43SpellObject(raw);if(!spell)continue;
       let key=spell.id||spell.name;if(!key||seen.has(key))continue;seen.add(key);
-      out.push({id:spell.id||'',name:spell.name,spellLevel:spell.spellLevel,requiredLevel:spell.requiredLevel,note:spell.note});
+      if(spell.sourceId){out.push(spell);continue}
+      out.push({...(typeof raw==='object'&&!Array.isArray(raw)?raw:{}),id:spell.id||'',name:spell.name,spellLevel:spell.spellLevel,requiredLevel:spell.requiredLevel,note:spell.note});
     }
     character.preparedSpells=out;
     return out;

@@ -264,12 +264,19 @@ function v38AddProp(type,point){
 
 function v38MoveAssessment(token,point,b=v38EnsureBattle()){
   let x=Math.max(0,Math.min(b.cols-token.size,point.x)),y=Math.max(0,Math.min(b.rows-token.size,point.y));
-  let occupied=[];for(let cy=y;cy<y+token.size;cy++)for(let cx=x;cx<x+token.size;cx++)occupied.push(v38CellKey(cx,cy));
-  let blocked=(b.props||[]).some(prop=>prop.blocksMove&&v38PropCells(prop).some(key=>occupied.includes(key))),distance=Math.max(Math.abs(token.x-x),Math.abs(token.y-y))*5,difficult=(b.props||[]).some(prop=>prop.difficult&&v38PropCells(prop).some(key=>occupied.includes(key)));if(difficult)distance*=2;
+  let blocked=false,difficult=false,distance=0;
+  const dx=x-token.x,dy=y-token.y,steps=Math.max(Math.abs(dx),Math.abs(dy));
+  const hit=(cx,cy,k)=>(b.props||[]).some(p=>p[k]&&cx<p.x+p.w&&cx+token.size>p.x&&cy<p.y+p.h&&cy+token.size>p.y);
+  let px=token.x,py=token.y;
+  for(let i=1;i<=steps;i++){
+    const cx=Math.floor(token.x+dx*i/steps+0.5),cy=Math.floor(token.y+dy*i/steps+0.5);
+    if(hit(cx,cy,'blocksMove')||(px!==cx&&py!==cy&&hit(px,cy,'blocksMove')&&hit(cx,py,'blocksMove'))){blocked=true;break}
+    const slow=hit(cx,cy,'difficult');distance+=slow?10:5;difficult||=slow;px=cx;py=cy;
+  }
   return {x,y,blocked,distance,difficult,nextMoved:(+token.movedFeet||0)+distance};
 }
 function v38MoveToken(token,point,b=v38EnsureBattle(),enforceSpeed=false){
-  let move=v38MoveAssessment(token,point,b);if(move.blocked){toast('Bu karede geçilemez bir obje var');return false}if(enforceSpeed&&move.nextMoved>token.speed){toast(`Bu tur yalnız ${Math.max(0,token.speed-(+token.movedFeet||0))} ft hareketin kaldı`,true);return false}
+  let move=v38MoveAssessment(token,point,b);if(move.blocked&&!(!enforceSpeed&&current.role==='dm'&&confirm('Engel var. DM olarak taşı?'))){toast('Yolda engel var. Köşeyi dönmek için ara kareye ilerle.');return false}if(enforceSpeed&&move.nextMoved>token.speed){toast(`Bu tur yalnız ${Math.max(0,token.speed-(+token.movedFeet||0))} ft hareketin kaldı`,true);return false}
   let {x,y,distance}=move;
   token.movedFeet=(+token.movedFeet||0)+distance;token.x=x;token.y=y;if(token.movedFeet>token.speed)toast(`${v38Combatant(token)?.name||'Token'} hız sınırını aştı: ${token.movedFeet}/${token.speed} ft`);return true;
 }
@@ -280,7 +287,7 @@ async function v38MovePlayerToken(token,point,b=v38EnsureBattle(false)){
   if(!state.encounterActive||!b.published)return toast('Savaş henüz aktif değil',true);
   if(!v38Combatant(token)?.turn)return toast('Şu an sıra sende değil',true);
   if(!auth?.sessionToken)return toast('Güvenli hareket için çıkış yapıp yeniden giriş yap',true);
-  let move=v38MoveAssessment(token,point,b);if(move.blocked)return toast('Bu karede geçilemez bir obje var',true);if(move.nextMoved>token.speed)return toast(`Bu tur yalnız ${Math.max(0,token.speed-(+token.movedFeet||0))} ft hareketin kaldı`,true);
+  let move=v38MoveAssessment(token,point,b);if(move.blocked)return toast('Yolda engel var. Köşeyi dönmek için ara kareye ilerle.',true);if(move.nextMoved>token.speed)return toast(`Bu tur yalnız ${Math.max(0,token.speed-(+token.movedFeet||0))} ft hareketin kaldı`,true);
   v38PlayerMovePending=true;toast('Hareket doğrulanıyor…');
   let previous={x:token.x,y:token.y,movedFeet:token.movedFeet},data;
   try{
@@ -369,12 +376,14 @@ document.addEventListener('click',async event=>{
     let b=v38EnsureBattle();b.cols=+$('#v38Cols').value;b.rows=+$('#v38Rows').value;b.cellSize=+$('#v38CellSize').value;v38ClampBattle(b);save();render();return;
   }
   if(button.id==='v38SaveToken'){
-    let b=v38EnsureBattle(),token=v38SelectedToken();if(!token)return;token.speed=+$('#v38TokenSpeed').value;token.vision=+$('#v38TokenVision').value;token.darkvision=+$('#v38TokenDarkvision').value;token.size=+$('#v38TokenSize').value;token.color=$('#v38TokenColor').value;token.hidden=$('#v38TokenHidden').checked;let fighter=v38Combatant(token);if(fighter){fighter.speed=token.speed;fighter.init=+$('#v38TokenInit').value||0;fighter.ac=Math.max(0,+$('#v38TokenAc').value||0)}v38ClampBattle(b);save();render();return;
+    let b=v38EnsureBattle(),token=v38SelectedToken();if(!token)return;token.speed=+$('#v38TokenSpeed').value;token.vision=+$('#v38TokenVision').value;token.darkvision=+$('#v38TokenDarkvision').value;token.size=+$('#v38TokenSize').value;token.color=$('#v38TokenColor').value;token.hidden=$('#v38TokenHidden').checked;let fighter=v38Combatant(token);if(fighter){fighter.speed=token.speed;if(+$('#v38TokenInit').value!==+fighter.init)fighter.initManual=true;fighter.init=+$('#v38TokenInit').value||0;fighter.ac=Math.max(0,+$('#v38TokenAc').value||0)}v38ClampBattle(b);save();render();return;
   }
   if(button.id==='v38MakeTurn'){
     let token=v38SelectedToken(),fighter=v38Combatant(token);if(!fighter)return;(state.encounter||[]).forEach(row=>row.turn=false);fighter.turn=true;state.encounterActive=true;token.movedFeet=0;token.turnStartX=token.x;token.turnStartY=token.y;save();render();return;
   }
-  if(button.dataset.v38Hp){let token=v38SelectedToken(),fighter=v38Combatant(token);if(!fighter)return;fighter.hp=Math.max(0,Math.min(+fighter.maxHp||99999,(+fighter.hp||0)+(+button.dataset.v38Hp)));window.v31SyncCharacterFromEncounter?.(fighter,{hp:true});save();render();return}
+  if(button.dataset.v38Hp){let token=v38SelectedToken(),fighter=v38Combatant(token);if(!fighter)return;const linked=state.characters.find(x=>x.id===fighter.characterId);
+    if(window.v854Hp){v854Hp.change(linked||fighter,+button.dataset.v38Hp);if(linked)window.v31SyncEncounterFromCharacter?.(linked,{hp:true});}
+    else{fighter.hp=Math.max(0,Math.min(+fighter.maxHp||99999,(+fighter.hp||0)+(+button.dataset.v38Hp)));window.v31SyncCharacterFromEncounter?.(fighter,{hp:true});}save();render();return}
   if(button.id==='v38DeleteToken'){
     let b=v38EnsureBattle(),token=v38SelectedToken(),fighter=v38Combatant(token);if(!token||!confirm(`${fighter?.name||'Bu savaşçı'} encounter ve haritadan silinsin mi?`))return;b.tokens=b.tokens.filter(row=>row.id!==token.id);state.encounter=state.encounter.filter(row=>row.id!==token.combatantId);v38SelectedTokenId=null;save();render();return;
   }
