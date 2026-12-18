@@ -25,7 +25,24 @@ function change(id){const b=all('button[data-page]',nav).find(x=>x.dataset.page=
 function decorate(node,body,title){node.innerHTML=body;node.title=title;node.setAttribute('aria-label',title)}
 function closeMenus(){for(const e of all('.km-pop[open]'))e.open=false}
 function closeSide(){document.body.classList.remove('menu');q('#menu').setAttribute('aria-expanded','false')}
+const prefs=window.kadimPrefs,{pickPortrait,face}=prefs;
+const settings=el('button','km-pref-link',icon('settings')+'<span>Ayarlar</span>');
+settings.id='kmSettings';sidefoot.prepend(settings);
+let unmount;
+function setModern(enabled){
+ if(Boolean(unmount)===enabled)return;
+ if(enabled){unmount=install();return}
+ unmount();unmount=null;
+ delete document.body.dataset.kmPage;delete document.body.dataset.kmRole;
+}
 function install(){
+ // Move existing controls back on exit, keeping their listeners and session alive.
+ const controller=new AbortController(),{signal}=controller;
+ const anchors=all('#menu,#quickRoll,#voiceDock,#roomBadge,#newCampaign,#deleteCampaign,.sidefoot button:not(#kmSettings),.sidefoot input').map(node=>{
+  const anchor=document.createComment('control');node.before(anchor);return [anchor,node];
+ });
+ const buttons=all('#menu,#quickRoll,#closeMenu,#homeLink,#helpBtn').map(n=>[n,n.innerHTML,n.onclick,n.title,n.getAttribute('aria-label')]);
+ const oldCaption=q('small',campaign).textContent;
  nav.setAttribute('aria-label','Masa menüsü');nav.setAttribute('data-ui-scroll','');
  decorate(q('#homeLink'),logo,'Kadim Masa Defteri · Macera Salonu');
  decorate(q('#closeMenu'),icon('x'),'Menüyü kapat');q('#closeMenu').onclick=closeSide;
@@ -36,12 +53,12 @@ function install(){
  const lookup=el('button','km-search',icon('search')+'<span>Menüde ara</span><kbd>Ctrl K</kbd>');lookup.ariaLabel='Menüde ara';lookup.onclick=openSearch;
  q('.side-head').after(lookup);
  campaign.querySelector('small').textContent='Kampanya';q('#campaignSelect').ariaLabel='Kampanya değiştir';
- const popup=el('details','km-pop km-settings',`<summary>${icon('settings')}<span>Masa ayarları</span>${icon('chevron-down')}</summary><div></div>`);
+ const popup=el('details','km-pop km-settings',`<summary>${icon('user-round')}<span>Hesap ve kampanya</span>${icon('chevron-down')}</summary><div></div>`);
  const options=q('div',popup);
  options.append(q('#roomBadge'),q('#newCampaign'),q('#deleteCampaign'));
  const help=el('button','km-help','Hızlı tur');help.onclick=()=>{closeSide();q('#helpBtn').click()};options.append(help);
- for(const n of all('button,input',sidefoot))options.append(n);
- sidefoot.prepend(popup);q('#saveState').setAttribute('role','status');
+ for(const n of all('button:not(#kmSettings),input',sidefoot))options.append(n);
+ settings.after(popup);q('#saveState').setAttribute('role','status');
  const head=q('.header-actions');decorate(q('#quickRoll'),die+'<span>d20 at</span>','Hızlı d20 at');decorate(q('#helpBtn'),icon('circle-help'),'Hızlı tur');
  for(const [k,label]of [['notifications','Bildirimler'],['chat','Yazışmalar']]){
   const link=el('button','km-shortcut');decorate(link,icon(glyph[k]),label);link.onclick=()=>change(k);link.dataset.kmLink=k;head.prepend(link)
@@ -64,18 +81,29 @@ function install(){
  head.append(q('#quickRoll'));
  const form=q('#landing .authbox');form.before(el('div','km-mark',logo));form.before(el('h2','km-welcome','Masana dön'));
  const mobileFind=el('button','km-find',icon('search'));mobileFind.ariaLabel='Menüde ara';mobileFind.onclick=openSearch;head.prepend(mobileFind);
- nav.addEventListener('click',e=>{if(e.target.closest('[data-page]')){closeMenus();closeSide()}});
- document.addEventListener('click',e=>{if(!e.target.closest('.km-pop summary'))closeMenus()});
+ nav.addEventListener('click',e=>{if(e.target.closest('[data-page]')){closeMenus();closeSide()}},{signal});
+ document.addEventListener('click',e=>{if(!e.target.closest('.km-pop summary'))closeMenus()},{signal});
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeMenus();if(!q('dialog[open]'))closeSide()}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&current&&!q('dialog[open]')){e.preventDefault();openSearch()}
- });
- q('#tabRegister').addEventListener('click',()=>q('.km-welcome').textContent='Hesap oluştur');
- q('#tabLogin').addEventListener('click',()=>q('.km-welcome').textContent='Masana dön');
+ },{signal});
+ q('#tabRegister').addEventListener('click',()=>q('.km-welcome').textContent='Hesap oluştur',{signal});
+ q('#tabLogin').addEventListener('click',()=>q('.km-welcome').textContent='Masana dön',{signal});
+ return ()=>{
+  controller.abort();clearTimeout(clearRoll);closeSide();
+  for(const [anchor,node] of anchors)anchor.replaceWith(node);
+  for(const [n,html,click,title,label] of buttons){
+   n.innerHTML=html;n.onclick=click;n.title=title;
+   if(label)n.setAttribute('aria-label',label);else n.removeAttribute('aria-label');
+  }
+  menu.removeAttribute('aria-expanded');menu.removeAttribute('aria-controls');
+  q('small',campaign).textContent=oldCaption;
+  for(const n of [shade,lookup,popup,mobileFind,...all('.km-headset,.km-shortcut,.km-mark,.km-welcome,.km-result')])n.remove();
+ };
 }
 
 const simplify=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('ı','i');
-const aliases={dashboard:'özet can zırh hp',skills:'beceriler skill hazırlık büyü',treasury:'altın para kese',dice:'d20',notebook:'notlar macera günlüğü',spellbook:'spell büyüler',bestiary:'canavar',bastion:'üs bina fraksiyonlar tuzaklar',questboard:'görevler',pacts:'pact',downtime:'kamp dinlen'};
+const aliases={dashboard:'özet can zırh hp',skills:'beceriler skill hazırlık büyü',treasury:'altın para kese kasa',dice:'d20',notebook:'notlar macera günlüğü',spellbook:'spell büyüler',bestiary:'canavar',bastion:'üs bina fraksiyonlar tuzaklar',questboard:'görevler',pacts:'pact',downtime:'kamp dinlen'};
 function openSearch(){
  if(!current)return;
  const dialog=el('dialog','km-palette',`<div>${icon('search')}<input type="search" autocomplete="off" placeholder="Hangi menüyü arıyorsun?" aria-label="Menü adı"><button aria-label="Kapat">${icon('x')}</button></div><section></section>`);
@@ -118,32 +146,12 @@ function organize(){
  if(typeof sessionUpdateNoticeBadge==='function')sessionUpdateNoticeBadge();
  q('#roleLabel').textContent=(coDmMode?'İkinci DM · ':current.role==='dm'?'DM · ':'')+current.name+'  /  Oturum '+(state.session||1);
  for(const b of all('[data-km-link]'))b.classList.toggle('km-active',b.dataset.kmLink===page);
- q('.km-settings summary span').textContent=auth?.name||'Masa ayarları';
+ q('.km-settings summary span').textContent=auth?.name||'Hesap ve kampanya';
  q('.km-settings summary').title='Hesap, kampanya ve yedekler';
  for(const opt of q('#campaignSelect').options)opt.textContent=campaigns.find(c=>c.id===opt.value)?.name||opt.textContent;
 }
 function jump(id,label,ico=''){return `<button class="km-jump" data-km-go="${id}">${ico?icon(ico):''}${esc(label)}</button>`}
 view.addEventListener('click',e=>{const b=e.target.closest('[data-km-go]');if(b)change(b.dataset.kmGo)});
-const portraitKey=c=>'kadim:portrait:'+auth?.id+':'+current.id+':'+c.id;
-function portrait(c){
- try{const saved=localStorage.getItem(portraitKey(c));if(saved!==null)return /^[0-3]$/.test(saved)?Number(saved):null}catch{}
- return window.kadimPreviewFaces?.[c.id];
-}
-function pickPortrait(c,button){
- const dialog=el('dialog','km-palette km-picker','<h2>Portre seç</h2><p>Yalnızca bu tarayıcıda görünür.</p><div></div>');
- dialog.setAttribute('aria-label','Portre seç');document.body.append(dialog);
- ['Büyücü','Savaşçı','Kolcu','Rahip','Baş harfler'].forEach((name,i)=>{
-  const opt=el('button','',i===4?'Harfler':'<span class="km-face km-face-'+i+'"></span>');opt.ariaLabel=name;opt.title=name;
-  opt.onclick=()=>{try{localStorage.setItem(portraitKey(c),String(i));button.innerHTML=face(c,true)}catch{toast('Portre tercihi kaydedilemedi',true)}dialog.close()};
-  q('div',dialog).append(opt);
- });
- const close=el('button','','Vazgeç');close.onclick=()=>dialog.close();dialog.append(close);
- dialog.onclose=()=>dialog.remove();dialog.showModal();
-}
-function face(c,large=false){
- const key=portrait(c),title=String(c.name||'?').trim().split(/\s+/).slice(0,2).map(t=>t[0]).join('');
- return `<span class="km-face ${large?'km-big':''} ${Number.isInteger(key)?'km-face-'+key:''}" aria-hidden="true">${Number.isInteger(key)?'':esc(title)}${large?'<b>'+esc(c.level)+'</b>':''}</span>`;
-}
 function line(title,id,label,ico=''){return `<div class="km-line"><h2>${ico?icon(ico):''}${title}</h2>${id?jump(id,label):''}</div>`}
 function fold(node,title,ico='book-open',opened=false){
  if(!node)return;
@@ -162,7 +170,7 @@ function playerPage(sheet,c){
  const xp=q('.v78-xp-panel',sheet),hp=q('.v46-hero-hp',sheet);
  const progress=q('.v78-xp-track',sheet),xpNext=q('.v78-xp-facts span:nth-child(2) b',sheet)?.textContent?.split('·').at(-1).trim();
  banner.innerHTML=`<button class="km-portrait" aria-label="Portre seç" title="Portre seç">${face(c,true)}</button><div class="km-name"><div class="km-caption">${icon('sparkle')} Seviye ${esc(c.level)} · ${esc(c.className)}</div><h2>${esc(c.name)}</h2><p>${[c.subspecies||c.species,c.subclass,c.background].filter(Boolean).map(esc).join(' <span>·</span> ')}</p></div>`;
- const portraitButton=q('.km-portrait',banner);portraitButton.onclick=()=>pickPortrait(c,portraitButton);
+ const portraitButton=q('.km-portrait',banner);portraitButton.onclick=()=>pickPortrait(c);
  if(progress){
   const xpRow=el('div','km-xp',`<span>${Number(c.xp||0).toLocaleString('tr-TR')}${xpNext&&xpNext.includes('XP')?' / '+esc(xpNext):' XP'}</span>`);
   xpRow.prepend(progress);xpRow.title=xp.textContent; q('.km-name',banner).append(xpRow);xp.remove();
@@ -243,6 +251,13 @@ function customize(){
  else if(page==='deities'){pageFold('.v49-rule-grid','İnanç kuralları','sun');pageFold('.v49-domain-guide','İlahi alan rehberi','sparkles')}
  else if(page==='divineorder')pageFold('.v51-layer-grid','Katmanlar','landmark');
  else if(page==='market'){
+  const market=q('.v35-market-sidebar',view);
+  if(current.role==='dm'&&market){
+   const open=Object.values(state.shopSettings.shops).filter(shop=>shop.enabled).length;
+   const admin=fold(market,'Dükkân yönetimi','settings');
+   const status=el('small','km-store-status',open+' açık · Alışveriş '+(state.shopSettings.buyingEnabled?'açık':'kapalı'));
+   q('summary span',admin).after(status);
+  }
   const cart=q('.v66-cart',view);if(cart)fold(cart,'Pazarlık sepeti · '+(q('.v66-cart-count',cart)?.textContent||'0'),'store',!!q('.v66-cart-lines > :not(.empty)',cart));
   pageFold('.v66-orders','Sipariş ve teklifler','scroll-text',!!q('.v66-order-list article',view));
  }else if(page==='guide'){
@@ -255,7 +270,8 @@ function customize(){
 }
 let last='';
 function arrange(){
- if(!current)return;
+ if(!current)return false;
+ if(!unmount){if(page==='dashboard'&&current.role==='player')prefs.legacyPortrait();return false}
  document.body.dataset.kmPage=page;document.body.dataset.kmRole=current.role;
  organize();
  try{customize()}catch(e){console.error('Görünüm:',page,e)}
@@ -263,7 +279,12 @@ function arrange(){
  if(scope!==last){
   last=scope;requestAnimationFrame(()=>{window.scrollTo(0,0);const a=q('[aria-current]',nav);if(a){const r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-40}});
  }
+ return true;
 }
-install();window.kadimLayout={arrange};if(current)render();
+prefs.attach(settings,setModern);
+const lobby=showLobby;
+showLobby=function(){prefs.sync();return lobby.apply(this,arguments)};
+window.kadimLayout={arrange,sync:prefs.sync};
+if(current)render();
 })();
 

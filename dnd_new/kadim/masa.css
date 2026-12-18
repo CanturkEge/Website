@@ -1,4 +1,4 @@
-/* Kadim Masa · UI preview. Base values are deliberately independent of game state. */
+/* Kadim Masa · Display layer. Base values are deliberately independent of game state. */
 html.kadim {
  --ink:#0f141c;--rail:#121821;--paper:#171f2a;--hover:#202a37;--stroke:#2a3441;--dim:#a2adbf;
  --fg:#e6e9f0;--white:#f7f5ef;--gold:#e5bc79;--ochre:#362f29;--sage:#78cbb7;--plum:#bcadf4;
@@ -468,14 +468,10 @@ html.kadim {
 }
 .kadim #appShell #view button.km-portrait{padding:0;background:none;border:0;box-shadow:none;border-radius:50%;overflow:visible;flex:none}
 .kadim #appShell #view button.km-portrait:hover .km-big{box-shadow:0 0 0 2px #ffdb97,0 0 15px #ffa63d33}
-.kadim .km-picker :is(h2,p){margin:.5rem .9rem;color:var(--fg)}
 .kadim .km-picker>div{justify-content:space-around;flex-wrap:wrap;gap:.4rem;padding:.65rem}
-.kadim .km-picker button{color:var(--gold);border:1px solid transparent}
-.kadim .km-picker button:hover{border-color:var(--gold)}
-.kadim .km-picker .km-face{width:4.5rem;height:4.5rem}
 .kadim #appShell #view .v38-initiative button.active{background:#352e26!important;border-color:#c4a56f!important}
 .kadim #appShell #view button:is(.primary,.selected,.active,[aria-pressed=true]):not(.v38-token,.v32-map-marker,.v38-initiative button) :is(b,small,span,strong){color:inherit!important}
 .kadim #appShell #view :is(.v46-inventory-group,.v47-spell-card,.v49-deity-card,.v27-monster,.v27-fold,.v46-item-card,.v64-boss,.v27-npc,.v75-dossier,.v37-release,.v50-player-quest,.v51-order-tier){padding:0!important}
 .kadim #appShell #view .v81-row{padding:.68rem .47rem!important}
-@media(max-width:540px){.kadim #view .km-portrait{align-self:center}.kadim #view .km-portrait .km-big{margin-top:3rem}.kadim .km-picker .km-face{width:3rem;height:3rem}}
+@media(max-width:540px){.kadim #view .km-portrait{align-self:center}.kadim #view .km-portrait .km-big{margin-top:3rem}}
 

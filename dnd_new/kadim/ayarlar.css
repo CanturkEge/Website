@@ -1,0 +1,105 @@
+/* Available in both themes. */
+html.km-large{font-size:112.5%}
+html.km-large:not(.kadim) :is(button,select,input,textarea,#nav summary,#view p){font-size:1rem!important}
+html.km-reduce,html.km-reduce *,html.km-reduce *::before,html.km-reduce *::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important}
+html.kadim.km-contrast{--ink:#070b12;--rail:#0b1018;--paper:#121c28;--fg:#fff;--dim:#dae3ec;--gold:#ffcf7e;--stroke:#647489}
+html.km-contrast :is(#appShell,#landing,#modal) :is(p,small,label,.muted,#saveState),html.km-contrast #appShell #nav :is(button,summary){color:#f0f4fa!important}
+html.km-contrast :is(#appShell,#modal,#landing) :is(input,textarea,select){border-color:#97abbd!important}
+html.km-contrast #appShell #nav button[aria-current]{color:#ffc36e!important}
+html.km-contrast:not(.kadim) #view .card{border-color:#bc9b71!important}
+html.km-contrast :is(#appShell,#modal) button:is(.primary,.active,.selected,[aria-pressed=true]) :is(small,span){color:inherit!important}
+#kmSettings svg{width:1.22rem;height:1.22rem;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#appShell #kmSettings{display:flex;align-items:center;gap:.7rem;cursor:pointer}
+html.kadim #appShell #kmSettings{color:var(--fg);width:100%}
+html.kadim #appShell #kmSettings:hover{color:var(--gold);background:var(--hover)}
+html.kadim #appShell .km-settings>summary{width:100%;color:var(--dim)}
+html.kadim #appShell .km-settings>summary span{color:inherit;flex:1}
+html.kadim .km-settings>div{z-index:3}
+html.kadim #appShell .km-fold .km-store-status{color:var(--dim);margin-left:auto}
+html.kadim #appShell .km-store-status+.km-icon{margin-left:.2rem}
+html.kadim #appShell #view .km-fold .v35-market-sidebar{position:static;max-height:none}
+@media(max-width:640px){html.kadim #appShell .km-fold summary:has(.km-store-status){display:grid;grid-template-columns:auto 1fr auto;gap:.3rem .7rem}
+ html.kadim #appShell .km-store-status{grid-row:2;grid-column:2;margin-left:0!important}}
+html dialog.km-preferences{
+ --kp-gold:#e8c384;--kp-fg:#eef2f6;--kp-line:#334052;--kp-dim:#b5c2d1;--kp-card:#202c3b;
+ --kp-font:'Manrope Variable',system-ui,sans-serif;--kp-serif:'Lora Variable',Georgia,serif;
+ width:min(92vw,33rem);max-width:none;max-height:90dvh;position:fixed;inset:0;margin:auto;
+ overflow:auto;overscroll-behavior:contain;border:1px solid #3b4859;border-radius:1rem;background:#151e2a!important;color:var(--kp-fg)!important;
+ padding:clamp(1.1rem,3vw,1.7rem);box-sizing:border-box;box-shadow:0 18px 70px #0008;font:500 1rem/1.5 var(--kp-font);text-align:left;
+}
+html:not(.kadim) dialog.km-preferences{--kp-card:#2e211b;--kp-line:#624934;--kp-dim:#d0bda9;background:#1d1511!important;border-color:var(--kp-line)}
+html dialog.km-preferences::backdrop{background:#040911b8;backdrop-filter:blur(4px)}
+html dialog.km-preferences *{box-sizing:border-box;text-shadow:none;letter-spacing:0}
+html dialog.km-preferences :is(button,h2,h3,p){margin:0;text-transform:none}
+html dialog.km-preferences button{display:flex;gap:.6rem;align-items:center;justify-content:center;cursor:pointer;color:var(--kp-fg);font:650 .92rem/1.4 var(--kp-font);padding:.65rem .86rem;min-height:2.65rem;border:1px solid transparent;border-radius:.55rem;background:none;box-shadow:none;min-width:0}
+html dialog.km-preferences button:hover{background:var(--kp-card)}
+html dialog.km-preferences button:focus-visible{outline:2px solid var(--kp-gold);outline-offset:1px}
+html dialog.km-preferences button:disabled{opacity:.55;cursor:wait}
+html dialog.km-preferences :is(h2,h3){color:var(--kp-fg);font:600 1.6rem/1.35 var(--kp-serif)}
+html dialog.km-preferences h3{font:600 .95rem var(--kp-font);margin:.7rem 0}
+html dialog.km-preferences .kp-title,html dialog.km-preferences .kp-foot{display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap}
+html dialog.km-preferences .kp-close{padding:.3rem;width:2.65rem;color:var(--kp-dim)}
+html dialog.km-preferences :is(p,small,.kp-import span){color:var(--kp-dim);font:500 .88rem/1.5 var(--kp-font);display:block}
+html dialog.km-preferences .kp-themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-bottom:.66rem}
+html dialog.km-preferences .kp-themes button{position:relative;align-items:stretch;padding:.5rem .5rem .65rem;flex-direction:column;border-color:var(--kp-line)}
+html dialog.km-preferences button[aria-pressed=true]{color:var(--kp-gold);border-color:var(--kp-gold);background:#e8bd790d}
+html dialog.km-preferences button[aria-pressed=true]::after{content:"✓";font:800 .85rem var(--kp-font);position:absolute;top:.68rem;right:.7rem;color:#201c15;background:var(--kp-gold);width:1.32rem;height:1.32rem;border-radius:50%;display:grid;place-items:center}
+.kp-sample{height:3.8rem;display:grid;gap:.36rem;padding:.4rem;border-radius:.32rem;background:#0b1420;grid-template-columns:24% auto}
+.kp-sample i:first-child{grid-row:1/3;background:linear-gradient(#eccf94 0 16%,#24344b 16%)}
+.kp-sample i{background:linear-gradient(100deg,#40546e,#222e40);border-radius:.2rem}
+[data-look=classic] .kp-sample{background:#160f09;gap:.22rem}
+[data-look=classic] .kp-sample i{background:#372014;border:1px solid #996737}
+[data-look=classic] .kp-sample i:first-child{background:repeating-linear-gradient(#3b2419 0 18%,#916338 18% 20%)}
+
+html dialog.km-preferences :is(.kp-settings button,.kp-character){width:100%;padding:.8rem 0;gap:1rem;text-align:left;border:0;border-bottom:1px solid var(--kp-line);border-radius:0}
+html dialog.km-preferences :is(.kp-settings button,.kp-character)>span:not(.km-face){flex:1;overflow-wrap:anywhere}
+html dialog.km-preferences .kp-settings button i{display:block;padding:.25rem;width:2.72rem;flex:none;border-radius:2rem;background:#586575}
+html dialog.km-preferences .kp-settings button i:before{content:'';display:block;background:#fff;border-radius:50%;width:1rem;height:1rem}
+html dialog.km-preferences .kp-settings button[aria-checked=true] i{background:var(--kp-gold)}
+html dialog.km-preferences .kp-settings button[aria-checked=true] i:before{margin-left:auto;background:#222}
+html dialog.km-preferences .kp-character b{color:var(--kp-gold)}
+html dialog.km-preferences .kp-state{margin:1rem 0}
+html dialog.km-preferences .kp-foot{padding-top:.2rem}
+html dialog.km-preferences .kp-foot :first-child{color:var(--kp-dim);padding-inline:.42rem}
+html dialog.km-preferences .kp-primary{background:var(--kp-gold);border-color:var(--kp-gold);color:#1d1a14}
+html dialog.km-preferences .kp-primary:hover{background:#ffdb9d}
+html dialog.km-preferences .kp-gallery{margin:.9rem 0 1.1rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.46rem}
+html dialog.km-preferences .kp-gallery button{padding:.18rem;position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;min-height:0;grid-template-columns:minmax(0,1fr)}
+html dialog.km-preferences .kp-gallery button:hover{border-color:#8e94a4}
+html dialog.km-preferences .kp-gallery button[aria-pressed=true]:after{top:auto;bottom:0;right:0;box-shadow:0 0 0 2px #151e2a}
+html dialog.km-preferences .kp-import{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+html dialog.km-preferences .kp-browse{border:1px solid var(--kp-line);color:var(--kp-gold);background:var(--kp-card)}
+html dialog.km-preferences [hidden]{display:none!important}
+html dialog.km-preferences .kp-crop{display:flex;gap:1.1rem;align-items:center;margin-top:1rem}
+html dialog.km-preferences .kp-crop canvas{display:block;width:32%;height:auto;aspect-ratio:1;border-radius:50%;border:1px solid var(--kp-gold)}
+html dialog.km-preferences .kp-crop>div{flex:1;min-width:0}
+html dialog.km-preferences .kp-crop label{display:grid;align-items:center;grid-template-columns:3.45rem minmax(0,1fr);color:var(--kp-fg);font:600 .88rem var(--kp-font)}
+html dialog.km-preferences .kp-crop input{min-height:2.4rem;width:100%;padding:0;border:0;accent-color:var(--kp-gold);background:none}
+html:not(.kadim) .km-face{display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:50%;color:#f2d79f;background:#392619;border:1px solid #826442;position:relative}
+html:not(.kadim) .km-face[class*="km-face-"]{background-image:url(yoldaslar.webp);background-size:200% 200%}
+html:not(.kadim) .km-face-1{background-position:100% 0}
+html:not(.kadim) .km-face-2{background-position:0 100%}
+html:not(.kadim) .km-face-3{background-position:100% 100%}
+html #view .kp-legacy-avatar{cursor:pointer;padding:0;overflow:hidden}
+html #view .kp-legacy-avatar .km-face,html dialog.km-preferences .kp-gallery .km-face{aspect-ratio:1;width:100%;height:auto;border:0}
+html .km-face img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+html body .km-face.km-face:is(.km-face-5,.km-face-6,.km-face-7,.km-face-8,.km-face-9,.km-face-10,.km-face-11,.km-face-12,.km-face-13){
+ background-image:url(kahramanlar.webp);background-size:300% 300%}
+html body .km-face.km-face-5{background-position:0 0}
+html body .km-face.km-face-6{background-position:50% 0}
+html body .km-face.km-face-7{background-position:100% 0}
+html body .km-face.km-face-8{background-position:0 50%}
+html body .km-face.km-face-9{background-position:50% 50%}
+html body .km-face.km-face-10{background-position:100% 50%}
+html body .km-face.km-face-11{background-position:0 100%}
+html body .km-face.km-face-12{background-position:50% 100%}
+html body .km-face.km-face-13{background-position:100% 100%}
+@media(max-width:500px){
+ html dialog.km-preferences .kp-gallery{gap:.18rem;grid-template-columns:repeat(4,1fr)}
+ html dialog.km-preferences button{font-size:.89rem}
+ html dialog.km-preferences .kp-import{gap:.55rem}
+}
+@media(max-width:360px){
+ html dialog.km-preferences .kp-gallery{grid-template-columns:repeat(3,1fr)}
+ html dialog.km-preferences .kp-foot{display:grid;grid-template-columns:1fr}
+}

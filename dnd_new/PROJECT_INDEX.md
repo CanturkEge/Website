@@ -1,6 +1,6 @@
 # Kadim Masa Defteri — Proje İndeksi
 
-Güncel sürüm: **v85.4 / uygulama v3.12.4 / Build 85.4**
+Güncel sürüm: **v85.5 / uygulama v3.12.5 / Build 85.5**
 Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sırası `config.js` içinden yönetilir.
 
 ## Hızlı kullanım
@@ -13,7 +13,9 @@ Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sıras
 |---|---|---|
 | Kayıt çakışması, XP, yedek ve DM gizliliği | `v31.js`, `supabase/migrations/20261217202428_kadim_save_integrity_v853.sql` | `app.js`, `v76-core.js`, `v83.js`, `tests/v853-integrity.test.cjs` |
 | Giriş, hesap, lobi, kampanya | `app.js` içinde hedef sembol | `supabase-setup.sql`, ilgili RPC SQL'i |
-| Yeni arayüz önizlemesi, sol menü, Ctrl + K, karakter ve DM | `kadim/masa.js`, `kadim/masa.css` | `v51.js` bağlantısı, `config.js`, `kadim/icons.js`, `kadim/fonts.css`, `kadim/CREDITS.txt` |
+| Yeni ve klasik arayüz, sol menü, Ctrl + K, karakter ve DM | `kadim/masa.js`, `kadim/masa.css` | `v51.js` bağlantısı, `config.js`, `kadim/icons.js`, `kadim/fonts.css`, `kadim/CREDITS.txt` |
+| Ayarlar, görünüm değişimi, yerel portre ve resim kırpma | `kadim/ayarlar.js`, `kadim/ayarlar.css` | `index.html`, `kadim/masa.js`, `kadim/yoldaslar.webp`, `kadim/kahramanlar.webp` |
+| Market filtreleri ve kasa seçimi | `v34.js`, `v27.js`, `kadim/ticaret.css` | `expansion.js`, `v66.js`, `kadim/masa.js`, `ui-state-manager.js` |
 | Mobil menü veya genel görünüm | ilgili CSS + DOM id'si | `mobile.css`, `style.css`, sürüm CSS'i |
 | Eski sol menü, üs, gelişmiş görev/karşılaşma, tuzak, fraksiyon, dünya olayı, pet, suç/kanun, ilahi kayıt veya defter | `v83.js`, `v83-core.js`, `v83.css` | güvenli ve role göre filtreli kayıt için `v83-update.sql`, eski v80 verisi için `v80.js` |
 | Karakter oluşturma/stat/species/class | `v53.js`, hedef kayıt için `v53-data.js` | `v30.js`, `v31.js`, `v53-update.sql` |

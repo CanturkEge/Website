@@ -1,5 +1,12 @@
 # Kadim Masa Defteri — Kurulum
 
+## v85.5 — Görünüm, portreler ve ticaret (3.12.5)
+
+- Yeni oyuncu ve DM ekranları, sol menüde arama (Ctrl + K), klasik görünüme geçiş ve okunabilirlik ayarları eklendi.
+- 13 hazır portre ve resim yükleyip kırpma eklendi. Portre ve tercihler yalnız bu tarayıcıda saklanır.
+- Açık ürün/kasa satırlarının renkleri, market seçimlerinin temizlenmesi, fiyat ve stok iptali, kasa satırlarının yenilenmesi ve transferde alıcı seçimi düzeltildi.
+- 85.4 üzerine ek SQL veya veri dönüşümü gerekmez. Açık sekmeleri yenileyin.
+
 ## v85.4 — Büyü, tür ve savaş kuralları (3.12.4)
 
 - Wizard kayıtları eski ve yeni kimliklerle okunur; bilinmeyen kayıt sessizce atılmaz. Ritüel, dinlenme, hazırlık ve kaynak süreleri aynı akışa bağlandı.

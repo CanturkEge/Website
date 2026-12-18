@@ -4,7 +4,14 @@ let v37PatchOrder='desc';
 
 const V37_PATCH_NOTES=[
   {
-    version:'3.12.4',build:'Build 85.4',title:'Büyü, tür ve savaş kuralları',tag:'KURALLAR',tone:'current',
+    version:'3.12.5',build:'Build 85.5',title:'Masana kendi görünümünü ver',tag:'ARAYÜZ',tone:'current',
+    summary:'Yeni ve eski görünüm arasında Ayarlar’dan geçiş yap. Market filtreleri ve kasa seçimleri yenilendi.',
+    added:['Sol menüde Ayarlar: büyük yazı, yüksek kontrast ve hareketi azaltma.','Karakter portresi için 13 hazır seçenek veya kendi görselini yükleyip kırpma. Portreler ve tercihler bu tarayıcıda saklanır.','Yeni görünümde Ctrl + K ile menü araması, karakter ve DM için yenilenmiş masa.'],
+    fixed:['Market filtrelerini temizlerken dükkân seçimi de sıfırlanır. Fiyat veya stok değişikliğini iptal etmek değeri korur.','Bakiyeler güncellenince açık kasa ve miktar alanları doğru oyuncuyla eşleşir. Ürün ve kasa ayrıntıları seçilen görünüme uyar.'],
+    changed:['Para gönderirken oyuncu veya NPC seç; alıcıyı, tutarı ve para birimini birlikte kontrol et.','Dükkân ayarlarını marketteki Dükkân yönetimi bölümünden aç.']
+  },
+  {
+    version:'3.12.4',build:'Build 85.4',title:'Büyü, tür ve savaş kuralları',tag:'KURALLAR',tone:'stable',
     summary:'Tur hakları, hedef sonuçları ve tür özellikleri savaş araçlarına geldi. Eski Wizard seçimleri yeniden doğru okunuyor.',
     added:['Aksiyon, bonus aksiyon ve tepki sayaçları; DM için tek kullanımlık istisna.','DM için hedef başına sonuç, isabet, kurtarma, direnç ve geçici can hesabı.','25 büyü, eksik alan ve yemin hakları. High Elf cantrip seçimi, Drow ve Tiefling tür büyüleri, Dragonborn nefesi ve Half-Orc dayanıklılığı.'],
     fixed:['Wizard kitabı, ritüel konsantrasyonu, dinlenme ve Arcane Recovery.','Bard ve Champion saldırı bonusları, Pasif Algı, inisiyatif, zırhsız AC, ücretsiz feat ve çakışan beceriler.','Engeller, zor zemin ve hareketi veya büyüyü durduran durumlar.'],

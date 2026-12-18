@@ -4,18 +4,19 @@ Son doğrulama: **2026-12-18**
 Referans branch: `main`
 Profesyonel baseline: `0ed6a2a` (`chore(website): establish professional baseline v2.5.0`)
 
-## Arayüz önizlemesi
+## Görünüm ve tercihler (85.5)
 
-- `preview/kadim-arayuz` dalı 85.4 ile aynı oyun kodunu ve kayıt şemasını kullanır. Önbellek anahtarı 85.4.1; canlıya geçiş ayrı karardır. `backup/dnd-85.4-before-ui` dalı eski görünümü tutar.
-- `kadim/masa.js`, mevcut role ait menü ve sayfa çıktısını düzenler. `v51.js` içinde isteğe bağlı bağlanır. `kadim/masa.css` en son yüklenir. Portre tercihi bu tarayıcıda, menü grupları bu sekmede saklanır. Görseller, simgeler ve yazı tipleri yereldir.
-- Örnek verilerle sunulan ayrı tasarım önizlemesinde rol ve tasarım seçiciler bulunur; bu kontroller canlı istemciye dahil değildir. SQL değişikliği yoktur.
+- Yeni görünüm varsayılandır. `Ayarlar` ile klasik düzene aynı sayfada geri dönülebilir. `backup/dnd-85.4-before-ui` dalı değişikliklerden önceki kodu tutar.
+- `kadim/masa.js` sol menüyü ve sayfaları düzenler, `v51.js` iki görünümü bağlar. `kadim/ayarlar.js` görünümü ve erişilebilirlik ayarlarını hesap başına bu tarayıcıda saklar; portre anahtarında kampanya ve karakter de bulunur. Dosyadan alınan portrenin yalnızca kırpılmış 384 px kopyası saklanır. Bunlar kayıt ya da kampanya yedeğine dahil değildir.
+- `kadim/ticaret.css` yeni temayı market ve kasanın açık satırlarına uygular. `v27.js` kasa satırlarını ve miktar girişlerini hesap/kasa/para türüne bağlar. `v34.js` yeni ve klasik filtreleri aynı sorguda birleştirir. `expansion.js` ve `v66.js` para transferinde alıcı ve tutarı denetler.
+- Önbellek anahtarı 85.5. Ek SQL yok. Örnek masa ve rol değiştirici canlıya dahil değildir.
 
 ## Aktif durum
 
 - 85.4: v854-spells.js temel kataloğa 25 kayıt ve alt sınıf hakları ekler. v854-combat.js, v74 savaş araçlarının oyuncu / DM kontrollerini sağlar. Tur hakları ve hedef sonuçları campaign_tools_v74 içinde tutulur.
 - 85.3 sonrasında supabase/migrations/20261217212500_kadim_combat_rules_854.sql gerekir. Kayıtları topluca değiştirmez. Eski işlev metni uyuşmazsa durur. Kural eşleşmeleri ve eski kayıtlar tests/v854-rules.test.cjs ile sınanır.
 
-- Bu kaynak: **3.12.4 / v85.4 / Build 85.4**; kayıt bütünlüğü ve oyun ekranı düzeltmeleri.
+- Bu kaynak: **3.12.5 / v85.5 / Build 85.5**; görünüm, portreler, market ve kasa.
 - `supabase/migrations/20261217202428_kadim_save_integrity_v853.sql`: v88 sonrasında uygulanır. Yalnız işlev tanımları değişir; veri taşıma, silme, dönüştürme veya yeni tablo yok. Önce ve sonra kampanya state, üyelik sayıları, cüzdan, sistem ve defter içerik özetleri karşılaştırılır.
 - `v31.js` düzenlemeleri sıraya alır, değişen kökleri gönderir ve yanıt sırasında yapılan düzenlemeleri korur. Silinen kimlikler geri dönmez. XP işlemi kimliği aynıysa ödül tekrarlanmaz. Geri yükleme ancak önizlenen kayıt hâlâ güncelse yapılır.
 - `v83.js` yalnız değişen grupları önceki sunucu değerleriyle gönderir. Aynı gruba çakışan yazılar reddedilir. Eski sekmeleri yenilemek gerekir. `tests/v853-integrity.test.cjs` bu sözleşmeleri izole veride sınar.

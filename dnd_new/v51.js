@@ -210,7 +210,7 @@
   function v51ReadOpenGroups(){try{return new Set(JSON.parse(localStorage.getItem(v51NavStorageKey())||'[]'))}catch{return new Set()}}
   function v51WriteOpenGroups(){try{localStorage.setItem(v51NavStorageKey(),JSON.stringify([...document.querySelectorAll('#nav details.v51-nav-group[open]')].map(row=>row.dataset.v51NavGroup)))}catch{}}
   function v51GroupNav(){
-    if (window.kadimLayout) return window.kadimLayout.arrange();
+    if(window.kadimLayout?.arrange())return;
     const nav=$('#nav');if(!nav||[...nav.children].some(node=>node.matches?.('details.v51-nav-group')))return;
     const buttons=[...nav.children].filter(node=>node.matches?.('button[data-page]'));if(!buttons.length)return;
     const buttonMap=new Map(buttons.map(button=>[button.dataset.page,button])),used=new Set(),open=v51ReadOpenGroups(),fragment=document.createDocumentFragment();
@@ -220,7 +220,15 @@
   }
   document.addEventListener('toggle',event=>{if(event.target?.matches?.('#nav details.v51-nav-group'))v51WriteOpenGroups()},true);
   const v51BaseRender=render;
-  render=function(){const result=v51BaseRender();v51GroupNav();return result};
+  render=function(){
+    const update=()=>{const result=v51BaseRender();v51GroupNav();return result};
+    // Restore disclosures only after the modern layout has inserted its groups.
+    if(current&&window.kadimLayout&&window.kadimUiState){
+      window.kadimLayout.sync();
+      return window.kadimUiState.safeRender(update);
+    }
+    return update();
+  };
 
   window.v51Ensure=v51Ensure;window.v51JusticeBand=v51JusticeBand;window.v51AdjustAxis=v51AdjustAxis;window.v51UndoAxis=v51UndoAxis;window.v51AlignmentFromScores=v51AlignmentFromScores;window.v51DeityAffinity=v51DeityAffinity;window.v51KarmaPage=v51KarmaPage;window.v51DivinePage=v51DivinePage;window.v51GroupNav=v51GroupNav;
   if(current){v51Ensure();render()}

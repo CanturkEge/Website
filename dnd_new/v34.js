@@ -98,7 +98,7 @@ function v34MarketLocationPanel(){
 
 function v34VisibleMarketItems(){
   let rows=exVisibleItems(),needle=v34Fold(v34MarketQuery.trim());
-  if(v34MarketTier!=='all')rows=rows.filter(item=>item.tier===+v34MarketTier);
+  if(v34MarketTier!=='all')rows=rows.filter(item=>+item.tier===+v34MarketTier);
   if(needle)rows=rows.filter(item=>v34Fold(`${item.name} ${item.note} ${item.effect} ${EX_SHOPS[item.shop]||item.shop}`).includes(needle));
   let shopOrder=Object.keys(EX_SHOPS);
   return rows.slice().sort((a,b)=>shopOrder.indexOf(a.shop)-shopOrder.indexOf(b.shop)||a.tier-b.tier||a.name.localeCompare(b.name,'tr'));
@@ -118,9 +118,10 @@ function v34MarketGridHtml(){
   return items.map(exItemCard).join('')||'<div class="card empty">Bu filtrede açık ürün veya hizmet yok.</div>';
 }
 
-function v34MarketFilters(){
+function v34MarketFilters(shops,compact){
+  const shopPicker=compact?`<select id="v34MarketShop" aria-label="Dükkân"><option value="all">Tüm dükkânlar</option>${shops.map(k=>`<option value="${esc(k)}" ${exShopFilter===k?'selected':''}>${esc(EX_SHOPS[k])}</option>`).join('')}</select>`:'';
   let count=v34VisibleMarketItems().length;
-  return `<div class="v34-market-tools card"><input id="v34MarketSearch" class="input" value="${esc(v34MarketQuery)}" placeholder="Ürün, hizmet, binek veya etki ara…"><select id="v34MarketTier"><option value="all">Tüm tierler</option>${[1,2,3].map(tier=>`<option value="${tier}" ${v34MarketTier==tier?'selected':''}>Tier ${tier}</option>`).join('')}</select><button id="v34ClearMarketFilter" class="ghost">Temizle</button><b id="v34MarketCount">${count} sonuç</b></div>`;
+  return `<div class="v34-market-tools card"><input id="v34MarketSearch" aria-label="Markette ara" class="input" value="${esc(v34MarketQuery)}" placeholder="Ürün, hizmet, binek veya etki ara…">${shopPicker}<select id="v34MarketTier" aria-label="Ürün seviyesi"><option value="all">Tüm tierler</option>${[1,2,3].map(tier=>`<option value="${tier}" ${v34MarketTier==tier?'selected':''}>Tier ${tier}</option>`).join('')}</select><button id="v34ClearMarketFilter" class="ghost">Temizle</button><b id="v34MarketCount" role="status">${count} sonuç</b></div>`;
 }
 
 exMarket=function(){
@@ -128,7 +129,10 @@ exMarket=function(){
   if(current.role==='dm')v34MigrateCastleEconomy();
   queueMicrotask(()=>exLoadWallets());
   let shops=current.role==='dm'?Object.keys(EX_SHOPS):Object.keys(EX_SHOPS).filter(key=>state.shopSettings.shops[key]?.enabled);
-  let content=`<div class="v35-market-catalog">${v34MarketFilters()}<div class="shop-tabs"><button data-shop-filter="all" class="${exShopFilter==='all'?'active':''}">Tümü</button>${shops.map(key=>`<button data-shop-filter="${key}" class="${exShopFilter===key?'active':''}">${esc(EX_SHOPS[key])}</button>`).join('')}</div><div id="v34MarketGrid" class="shop-grid">${v34MarketGridHtml()}</div></div>`;
+  if(!shops.includes(exShopFilter))exShopFilter='all';
+  const compact=document.documentElement.classList.contains('kadim');
+  const tabs=compact?'':`<div class="shop-tabs"><button data-shop-filter="all" class="${exShopFilter==='all'?'active':''}">Tümü</button>${shops.map(key=>`<button data-shop-filter="${key}" class="${exShopFilter===key?'active':''}">${esc(EX_SHOPS[key])}</button>`).join('')}</div>`;
+  let content=`<div class="v35-market-catalog">${v34MarketFilters(shops,compact)}${tabs}<div id="v34MarketGrid" class="shop-grid">${v34MarketGridHtml()}</div></div>`;
   let controls=current.role==='dm'?`${exShopControls()}<section class="card v34-economy-note"><b>Tier mantığı</b><p><strong>T1:</strong> gündelik ve başlangıç ekipmanı. <strong>T2:</strong> uzman, pahalı veya bölgesel ürün. <strong>T3:</strong> nadir, güçlü ya da hikâye seviyesi hizmet. Tier erişimdir; fiyatın yerine geçmez.</p></section>`:`<div class="shop-player-head card"><div><small>KİŞİSEL BAKİYE</small>${exMoney(exCoinTotal(exWalletRows.find(row=>row.user_id===auth.id)||{}))}</div><p>${state.shopSettings.buyingEnabled?'Dükkânlar alışverişe açık.':'DM satın almayı kapattı.'}</p></div>`;
   controls=`<div class="v35-market-sidebar">${controls}</div>`;
   return `${v26Head('ALIŞVERİŞ','Market, Hizmetler ve Binekler',`${state.market.length} kayıt. Ürün özeti görünür; açıklama ve yönetim araçları karta basınca açılır.`)}${v34MarketLocationPanel()}<div class="v27-market-layout">${controls}${content}</div>`;
@@ -179,7 +183,11 @@ document.addEventListener('click',event=>{
     let map=v33EnsureMap();v34ApplyCastleMarket(map.partyLocationId,false);save();render();return;
   }
   if(button.id==='v34ClearMarketFilter'){
-    v34MarketQuery='';v34MarketTier='all';render();return;
+    exShopFilter='all';v34MarketQuery='';v34MarketTier='all';
+    const filters=button.closest('.v34-market-tools');
+    if(filters?.contains(document.activeElement))document.activeElement.blur();
+    window.kadimUiState?.clearWithin(filters);
+    render();return;
   }
   if(button.dataset.v34QuestHub&&current.role==='dm'){
     $('#guideResults').innerHTML=v34QuestHub();return;
@@ -208,6 +216,9 @@ document.addEventListener('input',event=>{
 },true);
 
 document.addEventListener('change',event=>{
+  if(event.target.id==='v34MarketShop'){
+    exShopFilter=event.target.value;v34RefreshMarketGrid();return;
+  }
   if(event.target.id==='v34MarketTier'){
     v34MarketTier=event.target.value;v34RefreshMarketGrid();
   }
@@ -216,7 +227,7 @@ document.addEventListener('change',event=>{
 const v34RenderBase=render;
 render=function(){
   if(current){
-    if(v34EconomyCampaign!==current.id){v34EconomyCampaign=current.id;v34MarketQuery='';v34MarketTier='all';v34QuestQuery='';v34QuestBand='all'}
+    if(v34EconomyCampaign!==current.id){v34EconomyCampaign=current.id;exShopFilter='all';v34MarketQuery='';v34MarketTier='all';v34QuestQuery='';v34QuestBand='all'}
     exEnsureState();
     v34MigrateCastleEconomy();
   }

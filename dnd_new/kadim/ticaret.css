@@ -1,0 +1,116 @@
+/* Product and wallet disclosures stay in the chosen palette, including partial updates. */
+html.kadim :is(#appShell,#landing,dialog) select:not([multiple]){
+ color-scheme:dark;appearance:none!important;background-color:#151d28!important;
+ background-position:right .82rem center!important;background-size:1rem!important;background-repeat:no-repeat!important;
+ padding-right:2.36rem!important;text-overflow:ellipsis;line-height:1.45;min-height:2.85rem;height:auto;
+}
+html.kadim :is(#appShell,#landing,dialog) select option{background:var(--paper)!important;color:var(--fg)!important}
+html.kadim :is(#appShell,#landing,dialog) select option:checked{background:#32435a!important;color:var(--white)!important}
+html.kadim :is(#appShell,#landing,dialog) select:focus{border-color:var(--gold)!important;box-shadow:0 0 0 2px #e5bc7933!important}
+.kadim #appShell #view details[open]:not(.km-fold)>summary,
+.kadim #appShell #view .ia-item.open .ia-summary{background-color:var(--hover)!important;background-image:none!important;color:var(--white)!important;border-color:var(--stroke)!important;box-shadow:none!important}
+.kadim #appShell #view .ia-item.open .ia-summary strong{color:var(--gold)!important}
+.kadim #view :is(.v27-wallet,.shop-item){background:none!important;box-shadow:none!important;border:none!important;border-bottom:1px solid var(--stroke)!important;border-radius:0;display:block;min-width:0;padding:0!important;margin:0!important}
+.kadim #view :is(.v27-wallet,.shop-item)>summary{padding:.97rem 2rem .97rem .76rem!important;position:relative;list-style:none;line-height:1.45;color:var(--fg);overflow-wrap:anywhere;text-align:left;background:none;border:0;border-radius:.5rem}
+.kadim #view :is(.v27-wallet,.shop-item)>summary:after{
+ content:"";position:absolute;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;
+ width:.45rem;height:.45rem;right:.82rem;top:1.44rem;transform:rotate(45deg);color:var(--dim)
+}
+.kadim #view :is(.v27-wallet,.shop-item)[open]>summary:after{transform:rotate(225deg);color:var(--gold)}
+.kadim #view :is(.v27-wallet,.shop-item)>summary:hover{background:var(--paper)!important}
+.kadim #view :is(.v27-wallet-body,.v27-shop-body){padding:.8rem;background:transparent;color:var(--fg);border:0;box-shadow:none}
+.kadim #view :is(.v27-wallet-body,.v27-shop-body,.shop-player-head,.money-transfer,.v34-market-location) p{margin:.25rem 0 .75rem;min-height:0;font-size:.92rem!important;color:#bdc8d6!important}
+.kadim #view :is(.v27-wallet,.v27-market-layout,.v66-cart,.v66-orders) .coin{
+ border:none;background:none;line-height:1.5;min-height:0;border-radius:0;padding:0 .65rem 0 0;white-space:normal;
+ overflow-wrap:anywhere;font:700 .88rem/1.5 var(--sans);font-variant-numeric:tabular-nums
+}
+.kadim #view .v27-market-layout{grid-template-columns:minmax(0,1fr)!important;gap:.35rem;display:grid}
+.kadim #view .v27-market-layout>.v35-market-sidebar{top:auto;position:static;display:block;max-height:none;overflow:visible}
+.kadim #view :is(.v34-market-location,.shop-player-head,.v34-economy-note,.shop-control,.v66-cart,.v66-orders){background:none!important;border:none!important;padding:.4rem 0!important;box-shadow:none!important;margin:0}
+.kadim #view .v34-market-location{gap:1rem;flex-wrap:wrap}
+.kadim #view .v34-market-location h3{font-size:1.36rem;margin:0;color:var(--white)}
+.kadim #view .shop-player-head small{margin-right:1.2rem}
+.kadim #view .shop-player-head p{margin:0}
+.kadim #view .shop-control>.between{gap:.75rem;flex-wrap:wrap}
+.kadim #view .shop-control h3{margin:.1rem 0}
+.kadim #view .shop-control>label{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:.7rem}
+.kadim #view .shop-switches{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.35rem 1rem;max-height:48dvh;overflow-y:auto;overflow-x:hidden}
+.kadim #view .shop-switches article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.6rem;padding:.5rem 0!important;background:none!important;border:0!important;border-bottom:1px solid var(--stroke)!important;border-radius:0;min-width:0}
+.kadim #view .shop-switches article button[data-shop-toggle]{background:transparent;border:none;color:var(--dim);padding:.6rem .35rem;text-align:left;line-height:1.5;overflow-wrap:anywhere;font-size:.9rem}
+.kadim #view .shop-switches article.open button[data-shop-toggle]{color:var(--sage)}
+.kadim #view .shop-switches article label{padding-right:.2rem;color:var(--dim);gap:.35rem}
+.kadim #view .shop-switches article select{width:4.25rem;padding-left:.75rem}
+.kadim #view #exAddItem{justify-self:start}
+.kadim #view .v34-market-tools{display:grid;grid-template-columns:minmax(10rem,1fr) minmax(9.5rem,13rem) 9.4rem auto;gap:.6rem;align-items:center}
+.kadim #view .v34-market-tools :is(button,select,input){grid-column:auto;width:100%;min-width:0;min-height:2.9rem}
+.kadim #view #v34MarketCount{grid-column:1/-1;text-align:left;font:600 .9rem/1.55 var(--sans);color:var(--gold)}
+.kadim #view #v34MarketGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));align-items:start;gap:.45rem 1.4rem}
+.kadim #view .shop-item .tier{border:0;color:var(--gold);font:650 .84rem var(--sans);padding:.15rem .3rem;background:none}
+.kadim #view .shop-item summary .between{margin-top:.63rem;gap:.42rem}
+.kadim #view .shop-item summary .between>b{font:550 .87rem/1.5 var(--sans);color:var(--dim)}
+.kadim #view .shop-item .v34-delivery-note{padding:.52rem .7rem;background:#19312f;color:#b2dace!important;border-color:var(--sage)}
+.kadim #view .v66-cart-count{color:var(--gold);background:none;border:none}
+.kadim #view :is(.v66-cart-line,.v66-order,.v66-order-actions,.v69-offer-history,.v69-offer-history>div,.v69-offer-history span,.v66-order header){background:none!important;border-color:var(--stroke)!important;color:var(--fg);box-shadow:none;flex-wrap:wrap}
+.kadim #view .v66-cart-line{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+.kadim #view .v66-cart-line>span{overflow-wrap:anywhere}
+.kadim #view .v66-cart-line button{min-width:2.5rem}
+.kadim #view .v66-order header{position:static;min-height:auto;padding:.6rem 0;gap:.5rem}
+.kadim #view :is(.v66-cart-actions,.v66-order-actions) label{min-width:0;display:grid;gap:.4rem}
+
+.kadim #view .v27-wallet-list{gap:0;grid-template-columns:minmax(0,1fr);min-width:0}
+.kadim #view .v27-wallet>summary .between{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.kadim #view .v27-wallet>summary h3{margin:0;font-size:1.18rem;line-height:1.5;color:var(--white)}
+.kadim #view .v27-wallet-list .v27-coin-strip{gap:.5rem;flex-wrap:wrap;align-items:center}
+.kadim #view .v27-wallet .v27-coin-strip .coin{font-size:1rem}
+.kadim #view .v27-wallet .coin-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:.84rem}
+.kadim #view .coin-actions .coin-editor{background:none;border:0;border-top:1px solid var(--stroke);padding:.8rem 0;gap:.55rem;min-width:0;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+.kadim #view .coin-editor>b{color:var(--gold);font-size:1.04rem;text-align:left}
+.kadim #view .coin-editor>span{color:var(--dim);font-size:.9rem;text-align:left}
+.kadim #view .coin-editor button{padding:.55rem .35rem;min-height:2.66rem}
+.kadim #view .coin-editor button.coin-add{background:#173635;color:#9ee3ce;border-color:#305d56}
+.kadim #view .coin-editor button.coin-remove{background:#352128;color:#ffabb0;border-color:#644049}
+.kadim #view .coin-editor button:hover{filter:brightness(1.2)}
+.kadim #view .v68-money-head small,.kadim #view .v68-money-head p,.kadim #view .money-transfer>div>small{display:none}
+.kadim #view .v68-money-head h2{margin-top:.3rem}
+.kadim #view .v68-money-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem;align-items:stretch}
+.kadim #view .v68-money-grid .money-transfer{background:none!important;border:none!important;box-shadow:none!important;min-width:0;padding:.4rem 0!important;margin:0}
+.kadim #view .money-transfer h3{margin:.15rem 0 .6rem;font-size:1.14rem}
+.kadim #view .v68-money-grid>.km-fold{grid-column:1/-1;border-top:1px solid var(--stroke);padding-top:.36rem}
+.kadim #view .v68-money-grid>.km-fold>summary,.kadim #view .v68-money-grid>.km-fold>summary svg:first-child{color:#ffa3ac}
+.kadim #view .v68-money-grid .transfer-form{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.8rem;align-items:end;margin:.75rem 0;min-width:0}
+.kadim #view .transfer-form>label{min-width:0;display:grid;gap:.4rem;grid-template-columns:minmax(0,1fr)}
+.kadim #view .transfer-form:not(.discard-form)>label:first-child,.kadim #view .transfer-form>button{grid-column:1/-1}
+.kadim #view .transfer-form :is(button,input,select){height:auto;min-height:2.95rem;margin:0;width:100%}
+.kadim #view .transfer-form.discard-form{max-width:32rem}
+.kadim :is(#view,#modal) input[type=number]:is(:hover,:focus){background-color:#1d2837!important;color:var(--white)!important;border-color:var(--gold)!important;box-shadow:none!important}
+@media(max-width:1160px){
+ .kadim #view .v27-wallet .coin-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kadim #view .v34-market-tools{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto}
+ .kadim #view .v34-market-tools input{grid-column:1/-1}
+}
+@media(max-width:830px){
+ .kadim #view .v68-money-grid{grid-template-columns:minmax(0,1fr);gap:.85rem}
+ .kadim #view .v34-market-location{align-items:stretch;gap:.2rem}
+ .kadim #view .v27-wallet>summary{padding-left:.25rem!important}
+ .kadim #view :is(.v27-wallet-body,.v27-shop-body){padding:.75rem .12rem}
+ .kadim #view .v68-money-grid .money-transfer{border-top:1px solid var(--stroke)!important;padding-top:1.2rem!important}
+}
+@media(max-width:575px){
+ .kadim #view .v34-market-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kadim #view .v34-market-tools :is(input,#v34MarketShop){grid-column:1/-1}
+ .kadim #view .v34-market-tools #v34MarketTier{padding-left:.55rem}
+ .kadim #view #v34MarketGrid{grid-template-columns:minmax(0,1fr)}
+ .kadim #view .v27-wallet .coin-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+ .kadim #view .coin-editor button{font-size:.83rem;padding-inline:.1rem}
+ .kadim #view .shop-switches article button[data-shop-toggle]{font-size:.85rem}
+ .kadim #view .v66-cart-actions>*{width:100%}
+}
+@media(max-width:365px){
+ .kadim #view .v27-wallet .coin-actions,.kadim #view .v68-money-grid .transfer-form,.kadim #view .v34-market-tools{grid-template-columns:minmax(0,1fr)}
+}
+
+html.kadim :is(#view,#modal,#landing,#voicePanel,.admin-panel) :is(input:not([type=range],[type=checkbox],[type=color],[type=radio]),textarea){
+ background-image:none!important;background-color:#151d28;color:var(--fg);border-color:#384454;box-shadow:none
+}
+html.kadim #view :is(.v35-market-catalog,.v34-market-tools){background:none!important}
+html.kadim #view .v34-market-tools{padding-bottom:.5rem!important}
