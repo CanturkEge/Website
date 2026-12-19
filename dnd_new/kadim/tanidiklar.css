@@ -1,0 +1,16 @@
+.npc856{border-bottom:1px solid #929bac40;padding:.9rem 0;overflow-wrap:anywhere}
+.npc856 summary,.npc856-form fieldset label,.npc856-faces{display:flex;align-items:center;gap:.75rem;cursor:pointer}
+.npc856 summary:after{content:'＋';margin-left:auto}
+.npc856[open] summary:after{content:'−'}
+.npc856 h3,.npc856-form p{margin:0}
+.npc856 p{white-space:pre-wrap}
+.npc856 .v27-badge{display:inline-block;margin:.8rem .5rem 0 0}
+.npc856-form{display:grid;gap:1rem;overflow-wrap:anywhere}
+.npc856-form fieldset{border:1px solid #929bac55;border-radius:.65rem;max-height:14rem;overflow:auto;min-width:0}
+.npc856-form fieldset label{padding:.6rem}
+#modal .npc856-form input[type=checkbox]{width:1.2rem;height:1.2rem;min-height:0;flex:none;accent-color:#cea565}
+.npc856-faces{flex-wrap:wrap;padding:.25rem}
+.npc856-faces label{cursor:pointer;position:relative;margin:0}
+#modal .npc856-faces input{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%;height:100%;z-index:1}
+.npc856-faces input:checked+span{outline:3px solid #ddb36c}
+.npc856-faces input:focus-visible+span{outline:3px dashed #fff}

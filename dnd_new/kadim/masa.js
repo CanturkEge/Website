@@ -5,11 +5,11 @@ const q=(s,el=document)=>el.querySelector(s),all=(s,el=document)=>Array.from(el.
 const icon=n=>`<svg class="km-icon" viewBox="0 0 24 24" aria-hidden="true">${window.kadimIcons[n]||window.kadimIcons.sparkle}</svg>`;
 const die=`<svg class="km-icon km-die" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 1 38 11.5V32L20 43 2 32V11.5Z M20 7 7 30 33 30 20 7ZM20 1V7M2 11.5 20 7 38 11.5 33 30 38 32M33 30 20 43 7 30 2 32M7 30 2 11.5"/><path d="m20 15 1.3 5.2L26 22l-4.7 1.2L20 27l-1.3-3.8L14 22l4.7-1.8z" fill="currentColor" stroke="none"/></svg>`;
 const logo=die+'<span>Kadim <b>Masa Defteri</b></span>';
-const glyph={dashboard:'circle-user-round',party:'users-round',partyview:'users-round',inventory:'backpack',skills:'sparkles',dice:'dices',map:'map',questboard:'scroll-text',encounter:'swords',notebook:'notebook-pen',pets:'paw-print',npcs:'notebook-tabs',relationships:'network',guild:'castle',guilddm:'castle',bastion:'tent-tree',treasury:'coins',market:'store',casino:'dice-5',pacts:'flame',chat:'message-circle',notifications:'bell',deities:'sun',divineorder:'landmark',spellbook:'book-open',achievements:'trophy',handouts:'folder',factions:'flag',downtime:'moon',guide:'library-big',patchnotes:'history',karma:'scale',world:'hammer',bestiary:'skull',bosses:'crown',auditlog:'logs',lootgen:'gem'};
+const glyph={dashboard:'circle-user-round',party:'users-round',partyview:'users-round',inventory:'backpack',skills:'sparkles',dice:'dices',map:'map',questboard:'scroll-text',encounter:'swords',notebook:'notebook-pen',pets:'paw-print',npcs:'notebook-tabs',contacts:'notebook-tabs',relationships:'network',guild:'castle',guilddm:'castle',bastion:'tent-tree',treasury:'coins',market:'store',casino:'dice-5',pacts:'flame',chat:'message-circle',notifications:'bell',deities:'sun',divineorder:'landmark',spellbook:'book-open',achievements:'trophy',handouts:'folder',factions:'flag',downtime:'moon',guide:'library-big',patchnotes:'history',karma:'scale',world:'hammer',bestiary:'skull',bosses:'crown',auditlog:'logs',lootgen:'gem'};
 const groups=[
  ['quick','Masa','dices',['dashboard','party','inventory','skills','encounter','dice']],
  ['story','Macera','compass',['questboard','map','notebook']],
- ['people','Parti ve çevre','users-round',['partyview','relationships','npcs','pets','factions','karma']],
+ ['people','Parti ve çevre','users-round',['partyview','relationships','contacts','npcs','pets','factions','karma']],
  ['world','Dünya ve yaratıklar','mountain',['world','bestiary','bosses','lootgen']],
  ['trade','Lonca ve ticaret','store',['guild','guilddm','treasury','market','casino']],
  ['camp','Kamp hayatı','tent-tree',['bastion','downtime','pacts']],

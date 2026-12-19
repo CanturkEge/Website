@@ -1,6 +1,6 @@
 # Kadim Masa Defteri — Proje İndeksi
 
-Güncel sürüm: **v85.5 / uygulama v3.12.5 / Build 85.5**
+Güncel sürüm: **v85.6 / uygulama v3.12.6 / Build 85.6**
 Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sırası `config.js` içinden yönetilir.
 
 ## Hızlı kullanım
@@ -11,6 +11,7 @@ Mimari: statik HTML/CSS + klasik global JavaScript + Supabase RPC. Script sıras
 
 | İstek | İlk okunacak | Gerekirse |
 |---|---|---|
+| NPC paylaşımı ve Tanıdıklar | `v27.js`, `kadim/tanidiklar.js`, `supabase/migrations/20261219090000_kadim_npc_visibility_856.sql` | `v75.js`, `v66.js`, `tests/v856-npc.test.cjs` |
 | Kayıt çakışması, XP, yedek ve DM gizliliği | `v31.js`, `supabase/migrations/20261217202428_kadim_save_integrity_v853.sql` | `app.js`, `v76-core.js`, `v83.js`, `tests/v853-integrity.test.cjs` |
 | Giriş, hesap, lobi, kampanya | `app.js` içinde hedef sembol | `supabase-setup.sql`, ilgili RPC SQL'i |
 | Yeni ve klasik arayüz, sol menü, Ctrl + K, karakter ve DM | `kadim/masa.js`, `kadim/masa.css` | `v51.js` bağlantısı, `config.js`, `kadim/icons.js`, `kadim/fonts.css`, `kadim/CREDITS.txt` |

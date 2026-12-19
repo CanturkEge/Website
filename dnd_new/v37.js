@@ -4,7 +4,14 @@ let v37PatchOrder='desc';
 
 const V37_PATCH_NOTES=[
   {
-    version:'3.12.5',build:'Build 85.5',title:'Masana kendi görünümünü ver',tag:'ARAYÜZ',tone:'current',
+    version:'3.12.6',build:'Build 85.6',title:'Tanıdıklar',tag:'NPC',tone:'current',
+    summary:'NPC Defteri’nden birini seç, Oyunculara göster ile kimlerin tanıdığını işaretle.',
+    added:['Oyuncular için Tanıdıklar, kişisel notlar ve ilişki puanları. Notlar yalnızca bu tarayıcıda saklanır.','DM için portre ve oyuncuların bildikleri alanı.'],
+    changed:['Eski NPC’ler paylaşılana kadar DM’ye özeldir. İşareti kaldırıp kaydederek paylaşımı geri alabilirsin.'],
+    fixed:['İlişkilerde ve para veya eşya aktarımında yalnız tanıdık NPC’ler görünür.']
+  },
+  {
+    version:'3.12.5',build:'Build 85.5',title:'Masana kendi görünümünü ver',tag:'ARAYÜZ',tone:'stable',
     summary:'Yeni ve eski görünüm arasında Ayarlar’dan geçiş yap. Market filtreleri ve kasa seçimleri yenilendi.',
     added:['Sol menüde Ayarlar: büyük yazı, yüksek kontrast ve hareketi azaltma.','Karakter portresi için 13 hazır seçenek veya kendi görselini yükleyip kırpma. Portreler ve tercihler bu tarayıcıda saklanır.','Yeni görünümde Ctrl + K ile menü araması, karakter ve DM için yenilenmiş masa.'],
     fixed:['Market filtrelerini temizlerken dükkân seçimi de sıfırlanır. Fiyat veya stok değişikliğini iptal etmek değeri korur.','Bakiyeler güncellenince açık kasa ve miktar alanları doğru oyuncuyla eşleşir. Ürün ve kasa ayrıntıları seçilen görünüme uyar.'],

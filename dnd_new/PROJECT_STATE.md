@@ -1,8 +1,13 @@
 # Proje Durumu
 
-Son doğrulama: **2026-12-18**
+Son doğrulama: **2026-12-19**
 Referans branch: `main`
 Profesyonel baseline: `0ed6a2a` (`chore(website): establish professional baseline v2.5.0`)
+
+## v85.6 — Tanıdıklar (3.12.6)
+
+- NPC Defteri → Oyunculara göster: DM, tanıyan hesapları, ortak bilgiyi ve portreyi düzenler. Tanıdıklar sayfası kişisel notları yalnızca bu tarayıcıda tutar.
+- Önce `supabase/migrations/20261219090000_kadim_npc_visibility_856.sql` uygulanır. Mevcut NPC’ler paylaşılana dek DM’ye özeldir; oyuncu yüklemesi ve NPC aktarımı sunucuda filtrelenir. Kayıt dönüşümü yok. Açık sekmeleri yenileyin.
 
 ## Görünüm ve tercihler (85.5)
 

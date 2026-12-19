@@ -1,0 +1,37 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {createFixture,ids}=require('./v74-db-fixture.cjs');
+test('NPC visibility, private fields, links and transfers follow DM grants and revocation',async t=>{
+ const f=await createFixture();t.after(()=>f.close());
+ await require('./v853-fixture.cjs')(f.db);
+ const view=async user=>(await f.db.query('select state from kadim_moderation_v85.campaign_load_v2($1,$2)',[user,ids.campaign])).rows[0]?.state;
+ const grant=async users=>{
+   const base=await view(ids.dm),next=structuredClone(base);
+   next.npcs[0].knownBy856=users;
+   await f.db.query('select kadim_moderation_v85.campaign_save_v31($1,$2,$3,$4)',[ids.dm,ids.campaign,base,next]);
+ };
+ const transfer=(who,kind='item')=>f.db.query('select npc_transfer_v66($1,$2,$3,$4,0,\'gold\',1)',['test-'+who,ids.campaign,'npc-kept',kind]);
+ const data=f.initial;
+ Object.assign(data.npcs[0],{note:'secret',inventory:[],bio856:'Inn'});
+ data.npcs.push({id:'other'});
+ const link={source:{type:'character',id:ids.cleric},target:{type:'npc',id:'npc-kept'}};
+ data.relationshipsV75=[link,{...link,visible:false},{...link,source:{type:'npc',id:'other'}}];
+ await f.update(data);
+ await f.db.exec(fs.readFileSync(__dirname+'/../supabase/migrations/20261219090000_kadim_npc_visibility_856.sql','utf8'));
+ assert.deepEqual(await f.state(),data);
+ assert.deepEqual((await view(ids.player)).npcs,[]);
+ await grant([ids.player]);
+ const p=await view(ids.player);
+ assert.deepEqual(p.relationshipsV75,[link]);
+ assert.equal(p.npcs.length,1);assert.equal(p.npcs[0].bio856,'Inn');
+ for(const k of ['note','inventory','coins','knownBy856'])assert.ok(!(k in p.npcs[0]));
+ assert.deepEqual((await view(ids.other)).npcs,[]);
+ assert.deepEqual((await view(ids.other)).relationshipsV75,[]);
+ await assert.rejects(transfer('other'),/NPC bulunamadı/);
+ await transfer('player');
+ await grant([]);
+ assert.deepEqual((await view(ids.player)).npcs,[]);
+ await assert.rejects(transfer('player','coin'),/NPC bulunamadı/);
+ const dm=await view(ids.dm);
+ assert.equal(dm.npcs[0].note,'secret');assert.equal(dm.npcs[0].inventory.length,1);
+ assert.deepEqual(dm.relationshipsV75,data.relationshipsV75);
+});

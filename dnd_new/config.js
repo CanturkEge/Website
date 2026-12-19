@@ -52,11 +52,12 @@ window.DM_CONFIG = {
   'kadim/fonts.css',
   'kadim/masa.css',
   'kadim/ticaret.css',
-  'kadim/ayarlar.css'
+  'kadim/ayarlar.css',
+  'kadim/tanidiklar.css'
 ].forEach(href => {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = href + '?v=85.5';
+  link.href = href + '?v=85.6';
   document.head.appendChild(link);
 });
 
@@ -131,11 +132,12 @@ window.addEventListener('load', () => {
     'v83.js',
     'kadim/icons.js',
     'kadim/ayarlar.js',
+    'kadim/tanidiklar.js',
     'kadim/masa.js'
   ]) {
     let s = document.createElement('script');
     s.async = false;
-    s.src = src + '?v=85.5';
+    s.src = src + '?v=85.6';
     document.body.appendChild(s);
   }
 });

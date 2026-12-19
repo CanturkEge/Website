@@ -171,5 +171,5 @@ function legacyPortrait(){
  const button=ui('button','v46-avatar kp-legacy-avatar',face(hero));
  button.setAttribute('aria-label','Portre seç');button.onclick=()=>pickPortrait(hero);old.replaceWith(button);
 }
-window.kadimPrefs={attach,sync,pickPortrait,face,legacyPortrait,openSettings};
+window.kadimPrefs={faceNames:names,attach,sync,pickPortrait,face,legacyPortrait,openSettings};
 })();

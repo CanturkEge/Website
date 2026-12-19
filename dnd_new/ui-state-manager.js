@@ -17,13 +17,13 @@
   const PAGE_ROOTS={
     dashboard:['session','notes','quests','characters','encounter','worldDate','@members'],
     party:['characters','guildInventory','@members'],partyview:['characters'],skills:['characters'],
-    inventory:['characters','groundLoot'],guild:['guild','guildInventory','groundLoot','characters','npcs'],
+    inventory:['characters','groundLoot','npcs'],guild:['guild','guildInventory','groundLoot','characters','npcs'],
     guilddm:['guild','guildInventory','groundLoot','characters','npcs'],world:['quests','questBoard','customEffects','customSpecies','customClasses','worldDate','worldMap','travelHistory'],
     encounter:['encounter','encounterActive','encounterRound','battleMap','characters','npcs'],
     npcs:['npcs'],bestiary:['customMonsters'],market:['market','shopSettings','worldMap'],
     encounterview:['encounter','encounterActive','encounterRound','battleMap','characters','npcs'],map:['worldMap','travelHistory','characters'],questboard:['questBoard','quests'],karma:['characters','v44KarmaLedger','v51JusticeLedger'],
     lootgen:['characters','guildInventory','market','v44LootHistory'],divineorder:['characters','v51JusticeLedger'],
-    spellbook:['characters'],deities:['characters'],bosses:['customMonsters'],treasury:[],pacts:[],guide:[],dice:[],chat:['@members'],notifications:[],auditlog:[],patchnotes:[]
+    spellbook:['characters'],deities:['characters'],bosses:['customMonsters'],treasury:['npcs'],pacts:[],guide:[],dice:[],chat:['@members'],notifications:[],auditlog:[],patchnotes:[]
   };
 
   function createUiStateManager(host=root){

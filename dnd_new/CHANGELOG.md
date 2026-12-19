@@ -1,5 +1,10 @@
 # Kadim Masa Defteri — Kurulum
 
+## v85.6 — Tanıdıklar (3.12.6)
+
+- NPC Defteri → Oyunculara göster: DM, tanıyan hesapları, ortak bilgiyi ve portreyi düzenler. Tanıdıklar sayfası kişisel notları yalnızca bu tarayıcıda tutar.
+- Önce `supabase/migrations/20261219090000_kadim_npc_visibility_856.sql` uygulanır. Mevcut NPC’ler paylaşılana dek DM’ye özeldir; oyuncu yüklemesi ve NPC aktarımı sunucuda filtrelenir. Kayıt dönüşümü yok. Açık sekmeleri yenileyin.
+
 ## v85.5 — Görünüm, portreler ve ticaret (3.12.5)
 
 - Yeni oyuncu ve DM ekranları, sol menüde arama (Ctrl + K), klasik görünüme geçiş ve okunabilirlik ayarları eklendi.
