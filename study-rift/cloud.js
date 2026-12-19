@@ -1,12 +1,16 @@
 import { createClient } from "./vendor/supabase.js";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+import { SUPABASE_URL as LEGACY_URL, SUPABASE_KEY as LEGACY_KEY } from "./config.js";
+import { URL as NOTES_URL, KEY as NOTES_KEY } from "../notes/config.js";
+import { USE_SHARED_STUDY_ACCOUNT as shared } from "../shared-account/rollout.js";
 import { fetchWithDeadline, withDeadline } from "./network.js";
 import { retireStudySession } from "../shared-account/session-reset.js";
 try { retireStudySession("rift", window.localStorage); } catch {}
+const SUPABASE_URL=shared?NOTES_URL:LEGACY_URL, SUPABASE_KEY=shared?NOTES_KEY:LEGACY_KEY;
 export const cloud = createClient(SUPABASE_URL, SUPABASE_KEY, {
   global: { fetch: fetchWithDeadline },
   auth: {
-    storageKey: "study-rift-auth-v2",
+    storageKey: shared ? "ege-notes-auth-v2" : "study-rift-auth-v2",
+    ...(shared ? { flowType: "pkce" } : {}),
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
@@ -98,7 +102,7 @@ export async function authRequest(action, fields = {}) {
   const {
     data: { session },
   } = await withDeadline(cloud.auth.getSession());
-  const res = await fetchWithDeadline(SUPABASE_URL + "/functions/v1/study-rift-auth", {
+  const res = await fetchWithDeadline(SUPABASE_URL + (shared ? "/functions/v1/study-rift-shared-profile" : "/functions/v1/study-rift-auth"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -159,4 +163,15 @@ export async function accountRequest(action, fields = {}) {
   if (!res.ok || body.error)
     throw Error(body.error || "Hesap işlemi tamamlanamadı.");
   return body;
+}
+
+export async function linkLegacyRift(username,password) {
+  const {data:{session}}=await withDeadline(cloud.auth.getSession());
+  if(!shared||!session)throw Error("Önce ortak çalışma hesabına giriş yap.");
+  const old=await fetchWithDeadline(LEGACY_URL+"/functions/v1/study-rift-auth",{method:"POST",headers:{apikey:LEGACY_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"login",username,password})});
+  const prior=await withDeadline(old.json());
+  if(!old.ok||!prior.session?.access_token)throw Error(prior.error||"Eski hesaba giriş yapılamadı.");
+  const r=await fetchWithDeadline(NOTES_URL+"/functions/v1/study-rift-link",{method:"POST",headers:{apikey:NOTES_KEY,Authorization:"Bearer "+session.access_token,"x-rift-legacy":prior.session.access_token}});
+  const result=await withDeadline(r.json());
+  if(!r.ok||!result.ok)throw Error(result.error||"Eski kayıt bağlanamadı.");
 }
